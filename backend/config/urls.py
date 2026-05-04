@@ -9,6 +9,9 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/auth/', include('djoser.urls')),
+    path('api/auth/', include('djoser.urls.authtoken')),
+    path('api/auth/', include('social_django.urls', namespace='social')),
     path('api/users/', include('apps.users.urls')),
     path('api/sensors/', include('apps.sensors.urls')),
     path('api/irrigation/', include('apps.irrigation.urls')),
