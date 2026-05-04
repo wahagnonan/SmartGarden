@@ -1,0 +1,31 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+db.sqlite3
+.env
+venv/
+env/
+*.log
+*.pot
+
+# Node / Next.js
+node_modules/
+.next/
+dist/
+build/
+.env*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+*.orig
