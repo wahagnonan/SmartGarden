@@ -1,8 +1,9 @@
-from rest_framework import viewsets, status
+from rest_framework import viewsets, status, generics
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework_simplejwt.tokens import RefreshToken
+from django.http import JsonResponse
 from .models import User
 from .serializers import UserSerializer, UserCreateSerializer
 
@@ -13,6 +14,40 @@ def get_tokens_for_user(user):
         'access': str(refresh.access_token),
         'refresh': str(refresh),
     }
+
+
+class SetRefreshCookieView(generics.GenericAPIView):
+    """Set refresh token in HttpOnly cookie."""
+    permission_classes = [AllowAny]
+    
+    def post(self, request):
+        from django.conf import settings
+        refresh_token = request.data.get('refresh')
+        
+        if not refresh_token:
+            return Response({'error': 'No refresh token'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        response = JsonResponse({'success': True})
+        response.set_cookie(
+            'refresh_token',
+            refresh_token,
+            httponly=True,
+            secure=not settings.DEBUG,
+            samesite='Lax',
+            max_age=60*60*24*7,  # 7 days
+            path='/',
+        )
+        return response
+
+
+class DeleteRefreshCookieView(generics.GenericAPIView):
+    """Delete refresh token cookie."""
+    permission_classes = [AllowAny]
+    
+    def post(self, request):
+        response = JsonResponse({'success': True})
+        response.delete_cookie('refresh_token', path='/')
+        return response
 
 
 class UserViewSet(viewsets.ModelViewSet):

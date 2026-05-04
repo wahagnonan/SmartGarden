@@ -1,6 +1,24 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { SocialLoginButtons } from "@/features/auth/components/SocialLoginButtons";
+
+function LoginFormWrapper() {
+  return (
+    <>
+      <LoginForm />
+      <div className="relative">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t" />
+        </div>
+        <div className="relative flex justify-center text-sm">
+          <span className="bg-white px-2 text-zinc-500">Ou continuer avec</span>
+        </div>
+      </div>
+      <SocialLoginButtons />
+    </>
+  );
+}
 
 export default function LoginPage() {
   return (
@@ -11,22 +29,14 @@ export default function LoginPage() {
           <p className="text-zinc-600 mt-2">SmartGarden</p>
         </div>
         
-        <LoginForm />
-        
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t" />
-          </div>
-          <div className="relative flex justify-center text-sm">
-            <span className="bg-white px-2 text-zinc-500">Ou continuer avec</span>
-          </div>
-        </div>
-        
-        <SocialLoginButtons />
+        <Suspense fallback={<div>Chargement...</div>}>
+          <LoginFormWrapper />
+        </Suspense>
         
         <p className="text-center text-sm">
+          Pas de compte?{" "}
           <Link href="/register" className="text-blue-600 hover:underline">
-            Créer un compte
+            S&apos;inscrire
           </Link>
         </p>
       </div>

@@ -17,66 +17,52 @@ export function setAccessToken(token: string | null): void {
   accessToken = token;
 }
 
-export async function fetchApi<T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<T> {
-  const url = `${API_BASE_URL}${endpoint}`;
+async function handleResponse<T>(response: Response): Promise<T> {
+  if (!response.ok) {
+    let errorMessage = `Error ${response.status}`;
+    try {
+      const error = await response.json();
+      errorMessage = JSON.stringify(error);
+    } catch {
+      errorMessage = response.statusText;
+    }
+    throw new ApiError(response.status, errorMessage);
+  }
   
+  const text = await response.text();
+  if (!text) return {} as T;
+  
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new ApiError(response.status, "Invalid JSON response");
+  }
+}
+
+function getHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    ...options.headers as Record<string, string>,
   };
   
   if (accessToken) {
     headers["Authorization"] = `Bearer ${accessToken}`;
   }
   
-  const response = await fetch(url, {
-    ...options,
-    headers,
-  });
-
-  if (response.status === 401) {
-    const refreshed = await refreshAccessToken();
-    if (refreshed) {
-      headers["Authorization"] = `Bearer ${accessToken}`;
-      const retryResponse = await fetch(url, {
-        ...options,
-        headers,
-      });
-      if (!retryResponse.ok) {
-        throw new ApiError(retryResponse.status, `API Error: ${retryResponse.statusText}`);
-      }
-      return retryResponse.json();
-    }
-    throw new ApiError(401, "Unauthorized");
-  }
-
-  if (!response.ok) {
-    throw new ApiError(response.status, `API Error: ${response.statusText}`);
-  }
-
-  return response.json();
+  return headers;
 }
 
 export async function login(username: string, password: string) {
-  const response = await fetch(`${API_BASE_URL}/api/auth/login/`, {
+  const response = await fetch(`${API_BASE_URL}/api/auth/jwt/create/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     body: JSON.stringify({ username, password }),
   });
 
-  if (!response.ok) {
-    const error = await response.json();
-    throw new ApiError(response.status, error.detail || "Login failed");
-  }
-
-  const data = await response.json();
+  const data = await handleResponse<{ access: string; refresh: string; user: { id: number; email: string; username: string } }>(response);
   
   if (data.access) {
     accessToken = data.access;
-    await storeRefreshToken(data.refresh);
   }
   
   return data;
@@ -90,32 +76,27 @@ export async function register(email: string, username: string, password: string
   });
 
   if (!response.ok) {
-    const error = await response.json();
+    const error = await response.json().catch(() => ({}));
     throw new ApiError(response.status, JSON.stringify(error));
   }
 
   return login(username, password);
 }
 
-export async function logout() {
+export function logout() {
   accessToken = null;
-  await deleteRefreshToken();
 }
 
 export async function refreshAccessToken(): Promise<boolean> {
-  const refreshToken = await getRefreshToken();
-  if (!refreshToken) return false;
-
   try {
-    const response = await fetch(`${API_BASE_URL}/api/auth/token/refresh/`, {
+    const response = await fetch(`${API_BASE_URL}/api/auth/jwt/refresh/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refresh: refreshToken }),
+      credentials: "include",
     });
 
     if (!response.ok) {
       accessToken = null;
-      await deleteRefreshToken();
       return false;
     }
 
@@ -124,86 +105,46 @@ export async function refreshAccessToken(): Promise<boolean> {
     return true;
   } catch {
     accessToken = null;
-    await deleteRefreshToken();
     return false;
   }
 }
 
 export async function getCurrentUser() {
-  return fetchApi<{ id: number; email: string; username: string }>("/api/auth/me/");
-}
-
-export async function storeRefreshToken(token: string): Promise<void> {
-  await fetch("/api/auth/set-cookie/", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refresh: token }),
+  const response = await fetch(`${API_BASE_URL}/api/auth/users/me/`, {
+    headers: getHeaders(),
   });
-}
 
-export async function getRefreshToken(): Promise<string | null> {
-  const response = await fetch("/api/auth/get-cookie/", {
-    method: "GET",
-  });
-  if (!response.ok) return null;
-  const data = await response.json();
-  return data.refresh || null;
-}
+  if (!response.ok) {
+    throw new ApiError(response.status, "Not authenticated");
+  }
 
-export async function deleteRefreshToken(): Promise<void> {
-  await fetch("/api/auth/delete-cookie/", {
-    method: "POST",
-  });
+  return response.json();
 }
 
 export function getGoogleAuthUrl(): string {
-  const redirectUri = encodeURIComponent(
-    process.env.NEXT_PUBLIC_GOOGLE_REDIRECT_URI || "http://localhost:3000/auth/callback/google"
-  );
-  return `${API_BASE_URL}/api/auth/oauth/google/?redirect_uri=${redirectUri}`;
+  return `${API_BASE_URL}/api/auth/oauth/google/`;
 }
 
 export function getFacebookAuthUrl(): string {
-  const redirectUri = encodeURIComponent(
-    process.env.NEXT_PUBLIC_FACEBOOK_REDIRECT_URI || "http://localhost:3000/auth/callback/facebook"
-  );
-  return `${API_BASE_URL}/api/auth/oauth/facebook/?redirect_uri=${redirectUri}`;
+  return `${API_BASE_URL}/api/auth/oauth/facebook/`;
 }
 
 export async function completeGoogleAuth(code: string) {
-  const response = await fetch(`${API_BASE_URL}/api/auth/complete/google-oauth2/`, {
+  const response = await fetch(`${API_BASE_URL}/api/auth/oauth/complete/google-oauth2/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ code }),
   });
 
-  if (!response.ok) {
-    throw new ApiError(response.status, "Social auth failed");
-  }
-
-  const data = await response.json();
-  if (data.access_token) {
-    accessToken = data.access_token;
-    await storeRefreshToken(data.refresh_token);
-  }
-  return data;
+  return handleResponse(response);
 }
 
 export async function completeFacebookAuth(code: string) {
-  const response = await fetch(`${API_BASE_URL}/api/auth/complete/facebook/`, {
+  const response = await fetch(`${API_BASE_URL}/api/auth/oauth/complete/facebook/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ code }),
   });
 
-  if (!response.ok) {
-    throw new ApiError(response.status, "Social auth failed");
-  }
-
-  const data = await response.json();
-  if (data.access_token) {
-    accessToken = data.access_token;
-    await storeRefreshToken(data.refresh_token);
-  }
-  return data;
+  return handleResponse(response);
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { getAccessToken, login as apiLogin, logout as apiLogout, getCurrentUser, setAccessToken } from "../services/api";
+import { getAccessToken, login as apiLogin, logout as apiLogout, getCurrentUser, setAccessToken } from "@/services/api";
 
 interface User {
   id: number;
