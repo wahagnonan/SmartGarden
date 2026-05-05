@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, FormEvent } from "react";
-import { useAuth } from "@/shared/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { register } from "@/services/api";
 
@@ -41,75 +40,83 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <div className="p-3 text-sm text-red-600 bg-red-50 rounded">{error}</div>
+        <div className="alert alert-error">
+          <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>{error}</span>
+        </div>
       )}
       
-      <div>
-        <label htmlFor="email" className="block text-sm font-medium">
-          Email
+      <div className="form-control">
+        <label className="label">
+          <span className="label-text font-medium">Email</span>
         </label>
         <input
-          id="email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          placeholder="vous@exemple.com"
+          className="input input-bordered w-full"
           required
-          className="mt-1 block w-full px-3 py-2 border rounded-md"
         />
       </div>
       
-      <div>
-        <label htmlFor="username" className="block text-sm font-medium">
-          Nom d&apos;utilisateur
+      <div className="form-control">
+        <label className="label">
+          <span className="label-text font-medium">Nom d&apos;utilisateur</span>
         </label>
         <input
-          id="username"
           type="text"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
+          placeholder="votre nom d'utilisateur"
+          className="input input-bordered w-full"
           required
-          className="mt-1 block w-full px-3 py-2 border rounded-md"
         />
       </div>
       
-      <div>
-        <label htmlFor="password" className="block text-sm font-medium">
-          Mot de passe
+      <div className="form-control">
+        <label className="label">
+          <span className="label-text font-medium">Mot de passe</span>
         </label>
         <input
-          id="password"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••"
+          className="input input-bordered w-full"
           required
           minLength={8}
-          className="mt-1 block w-full px-3 py-2 border rounded-md"
         />
+        <label className="label">
+          <span className="label-text-alt text-base-content/60">Minimum 8 caractères</span>
+        </label>
       </div>
       
-      <div>
-        <label htmlFor="confirmPassword" className="block text-sm font-medium">
-          Confirmer le mot de passe
+      <div className="form-control">
+        <label className="label">
+          <span className="label-text font-medium">Confirmer le mot de passe</span>
         </label>
         <input
-          id="confirmPassword"
           type="password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
+          placeholder="••••••••"
+          className="input input-bordered w-full"
           required
-          minLength={8}
-          className="mt-1 block w-full px-3 py-2 border rounded-md"
         />
       </div>
       
       <button
         type="submit"
         disabled={isLoading}
-        className="w-full py-2 px-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
+        className="btn btn-primary w-full mt-6"
       >
-        {isLoading ? "Inscription..." : "S'inscrire"}
+        {isLoading && <span className="loading loading-spinner loading-sm" />}
+        Créer mon compte
       </button>
     </form>
   );

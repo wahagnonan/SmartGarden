@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SmartGarden",
-  description: "Smart Garden Monitoring System",
+  title: "SmartGarden - Monitoring Intelligent",
+  description: "Système de monitoring intelligent pour votre jardin",
 };
 
 export default function RootLayout({
@@ -24,11 +24,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
+    <html lang="fr" data-theme="smartgarden">
+      <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen antialiased`}>
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

@@ -1,33 +1,32 @@
-import Link from "next/link";
-import { UserMenu } from "@/features/auth/components/UserMenu";
+"use client";
+
+import { useState } from "react";
+import { Navbar } from "@/components/layout/Navbar";
+import { Sidebar } from "@/components/layout/Sidebar";
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   return (
-    <div className="flex min-h-screen">
-      <aside className="w-64 border-r bg-zinc-50 p-4 flex flex-col">
-        <div className="mb-6">
-          <Link href="/" className="text-lg font-bold">SmartGarden</Link>
-        </div>
-        <nav className="flex flex-col gap-2 flex-1">
-          <Link href="/dashboard" className="p-2 hover:bg-zinc-100 rounded">
-            Dashboard
-          </Link>
-          <Link href="/dashboard/sensors" className="p-2 hover:bg-zinc-100 rounded">
-            Capteurs
-          </Link>
-          <Link href="/dashboard/irrigation" className="p-2 hover:bg-zinc-100 rounded">
-            Irrigation
-          </Link>
-        </nav>
-        <div className="pt-4 border-t">
-          <UserMenu />
-        </div>
-      </aside>
-      <main className="flex-1 p-6">{children}</main>
+    <div className="min-h-screen bg-base-200">
+      <Navbar onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
+      
+      <div className="flex">
+        <Sidebar 
+          isOpen={sidebarOpen} 
+          onClose={() => setSidebarOpen(false)} 
+        />
+        
+        <main className="flex-1 lg:pl-64 p-4 lg:p-6">
+          <div className="max-w-7xl mx-auto">
+            {children}
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
