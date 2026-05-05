@@ -20,3 +20,7 @@ CORS_ALLOW_CREDENTIALS = True
 
 SESSION_COOKIE_SECURE = False
 CSRF_COOKIE_SECURE = False
+
+SOCIAL_AUTH_ALLOWED_REDIRECT_URIS = [
+    "http://localhost:3000/auth/callback",
+]

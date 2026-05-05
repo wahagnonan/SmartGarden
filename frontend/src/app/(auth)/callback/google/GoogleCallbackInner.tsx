@@ -1,29 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { completeGoogleAuth } from "@/services/api";
 
 export function GoogleCallbackInner() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const code = searchParams.get("code");
-    
-    if (code) {
-      completeGoogleAuth(code)
-        .then(() => {
-          router.push("/dashboard");
-        })
-        .catch((err) => {
-          setError(err instanceof Error ? err.message : "Auth failed");
-        });
-    } else {
-      setError("No authorization code");
-    }
-  }, [searchParams, router]);
+    completeGoogleAuth()
+      .then(() => {
+        router.push("/dashboard");
+      })
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : "Auth failed");
+      });
+  }, [router]);
 
   if (error) {
     return (

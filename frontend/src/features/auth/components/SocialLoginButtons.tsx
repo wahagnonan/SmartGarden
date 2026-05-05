@@ -1,16 +1,14 @@
 "use client";
 
-import { getGoogleAuthUrl, getFacebookAuthUrl } from "@/services/api";
+import { initGoogleOAuth, initFacebookOAuth } from "@/services/api";
 
 export function SocialLoginButtons() {
   function handleGoogleLogin() {
-    const authUrl = getGoogleAuthUrl();
-    window.location.href = authUrl;
+    initGoogleOAuth();
   }
 
   function handleFacebookLogin() {
-    const authUrl = getFacebookAuthUrl();
-    window.location.href = authUrl;
+    initFacebookOAuth();
   }
 
   return (

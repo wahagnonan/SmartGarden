@@ -1,4 +1,5 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const FRONTEND_CALLBACK = "http://localhost:3000/auth/callback";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -51,6 +52,15 @@ function getHeaders(): Record<string, string> {
   return headers;
 }
 
+export async function storeRefreshToken(refresh: string): Promise<void> {
+  await fetch(`${API_BASE_URL}/api/users/set-cookie/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ refresh }),
+  });
+}
+
 export async function login(username: string, password: string) {
   const response = await fetch(`${API_BASE_URL}/api/auth/jwt/create/`, {
     method: "POST",
@@ -63,6 +73,10 @@ export async function login(username: string, password: string) {
   
   if (data.access) {
     accessToken = data.access;
+  }
+  
+  if (data.refresh) {
+    await storeRefreshToken(data.refresh);
   }
   
   return data;
@@ -85,13 +99,16 @@ export async function register(email: string, username: string, password: string
 
 export function logout() {
   accessToken = null;
+  fetch(`${API_BASE_URL}/api/users/delete-cookie/`, {
+    method: "POST",
+    credentials: "include",
+  });
 }
 
 export async function refreshAccessToken(): Promise<boolean> {
   try {
     const response = await fetch(`${API_BASE_URL}/api/auth/jwt/refresh/`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       credentials: "include",
     });
 
@@ -121,30 +138,68 @@ export async function getCurrentUser() {
   return response.json();
 }
 
-export function getGoogleAuthUrl(): string {
-  return `${API_BASE_URL}/api/auth/oauth/google/`;
+export async function initGoogleOAuth(): Promise<void> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/auth/o/google-oauth2/?redirect_uri=${encodeURIComponent(FRONTEND_CALLBACK)}`
+  );
+  const data = await handleResponse<{ authorization_url: string }>(response);
+  window.location.href = data.authorization_url;
 }
 
-export function getFacebookAuthUrl(): string {
-  return `${API_BASE_URL}/api/auth/oauth/facebook/`;
+export async function initFacebookOAuth(): Promise<void> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/auth/o/facebook/?redirect_uri=${encodeURIComponent(FRONTEND_CALLBACK)}`
+  );
+  const data = await handleResponse<{ authorization_url: string }>(response);
+  window.location.href = data.authorization_url;
 }
 
-export async function completeGoogleAuth(code: string) {
-  const response = await fetch(`${API_BASE_URL}/api/auth/oauth/complete/google-oauth2/`, {
+export async function completeGoogleAuth(): Promise<void> {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("code");
+  const state = params.get("state");
+  
+  if (!code || !state) {
+    throw new Error("Missing code or state");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/auth/o/google-oauth2/`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code }),
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams({ code, state }),
   });
 
-  return handleResponse(response);
+  const data = await handleResponse<{ access: string; refresh: string }>(response);
+  
+  if (data.access) {
+    accessToken = data.access;
+    await storeRefreshToken(data.refresh);
+  }
 }
 
-export async function completeFacebookAuth(code: string) {
-  const response = await fetch(`${API_BASE_URL}/api/auth/oauth/complete/facebook/`, {
+export async function completeFacebookAuth(): Promise<void> {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("code");
+  const state = params.get("state");
+  
+  if (!code || !state) {
+    throw new Error("Missing code or state");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/auth/o/facebook/`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code }),
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams({ code, state }),
   });
 
-  return handleResponse(response);
+  const data = await handleResponse<{ access: string; refresh: string }>(response);
+  
+  if (data.access) {
+    accessToken = data.access;
+    await storeRefreshToken(data.refresh);
+  }
 }
