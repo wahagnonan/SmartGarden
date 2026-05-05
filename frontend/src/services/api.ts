@@ -146,14 +146,6 @@ export async function initGoogleOAuth(): Promise<void> {
   window.location.href = data.authorization_url;
 }
 
-export async function initFacebookOAuth(): Promise<void> {
-  const response = await fetch(
-    `${API_BASE_URL}/api/auth/o/facebook/?redirect_uri=${encodeURIComponent(FRONTEND_CALLBACK)}`
-  );
-  const data = await handleResponse<{ authorization_url: string }>(response);
-  window.location.href = data.authorization_url;
-}
-
 export async function completeGoogleAuth(): Promise<void> {
   const params = new URLSearchParams(window.location.search);
   const code = params.get("code");
@@ -164,31 +156,6 @@ export async function completeGoogleAuth(): Promise<void> {
   }
 
   const response = await fetch(`${API_BASE_URL}/api/auth/o/google-oauth2/`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: new URLSearchParams({ code, state }),
-  });
-
-  const data = await handleResponse<{ access: string; refresh: string }>(response);
-  
-  if (data.access) {
-    accessToken = data.access;
-    await storeRefreshToken(data.refresh);
-  }
-}
-
-export async function completeFacebookAuth(): Promise<void> {
-  const params = new URLSearchParams(window.location.search);
-  const code = params.get("code");
-  const state = params.get("state");
-  
-  if (!code || !state) {
-    throw new Error("Missing code or state");
-  }
-
-  const response = await fetch(`${API_BASE_URL}/api/auth/o/facebook/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
