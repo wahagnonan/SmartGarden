@@ -1,5 +1,6 @@
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 const FRONTEND_CALLBACK = "http://localhost:3000/auth/callback";
+const TOKEN_KEY = "sg_access_token";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -8,14 +9,32 @@ export class ApiError extends Error {
   }
 }
 
+function getStoredToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+function storeToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+  }
+}
+
 let accessToken: string | null = null;
 
 export function getAccessToken(): string | null {
+  if (typeof window !== "undefined" && !accessToken) {
+    accessToken = getStoredToken();
+  }
   return accessToken;
 }
 
 export function setAccessToken(token: string | null): void {
   accessToken = token;
+  storeToken(token);
 }
 
 async function handleResponse<T>(response: Response): Promise<T> {
@@ -45,8 +64,9 @@ function getHeaders(): Record<string, string> {
     "Content-Type": "application/json",
   };
   
-  if (accessToken) {
-    headers["Authorization"] = `Bearer ${accessToken}`;
+  const token = getAccessToken();
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
   }
   
   return headers;
@@ -72,7 +92,7 @@ export async function login(username: string, password: string) {
   const data = await handleResponse<{ access: string; refresh: string; user: { id: number; email: string; username: string } }>(response);
   
   if (data.access) {
-    accessToken = data.access;
+    setAccessToken(data.access);
   }
   
   if (data.refresh) {
@@ -99,6 +119,7 @@ export async function register(email: string, username: string, password: string
 
 export function logout() {
   accessToken = null;
+  storeToken(null);
   fetch(`${API_BASE_URL}/api/users/delete-cookie/`, {
     method: "POST",
     credentials: "include",

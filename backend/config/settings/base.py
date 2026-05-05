@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     'apps.users',
     'apps.sensors',
     'apps.irrigation',
+    'apps.simulation',
     'core',
 ]
 
@@ -124,18 +125,32 @@ SIMPLE_JWT = {
     ),
 }
 
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
+
 DJOSER = {
     'TOKEN_MODEL': None,
     'LOGIN_FIELD': 'username',
     'SOCIAL_AUTH_ALLOWED_REDIRECT_URIS': [
         "http://localhost:3000/auth/callback",
     ],
+    'PASSWORD_RESET_CONFIRM_URL': f"{FRONTEND_URL}/reset-password/{{uid}}/{{token}}",
+    'PASSWORD_RESET_CONFIRM_RETYPE': True,
+    'PASSWORD_RESET_SHOW_EMAIL_NOT_FOUND': False,
+    'PASSWORD_RESET_TIMEOUT': 3600,
     'PERMISSIONS': {
         'user_list': ('rest_framework.permissions.AllowAny',),
         'user': ('rest_framework.permissions.AllowAny',),
         'user_create': ('rest_framework.permissions.AllowAny',),
     },
 }
+
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", 587))
+EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True") == "True"
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "noreply@smartgarden.com")
 
 SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = os.environ.get('SOCIAL_AUTH_GOOGLE_OAUTH2_KEY', '')
 SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = os.environ.get('SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET', '')

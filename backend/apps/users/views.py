@@ -4,6 +4,8 @@ from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
 from .models import User
 from .serializers import UserSerializer, UserCreateSerializer
 
@@ -20,6 +22,7 @@ class SetRefreshCookieView(generics.GenericAPIView):
     """Set refresh token in HttpOnly cookie."""
     permission_classes = [AllowAny]
     
+    @method_decorator(csrf_exempt)
     def post(self, request):
         from django.conf import settings
         refresh_token = request.data.get('refresh')
@@ -34,7 +37,7 @@ class SetRefreshCookieView(generics.GenericAPIView):
             httponly=True,
             secure=not settings.DEBUG,
             samesite='Lax',
-            max_age=60*60*24*7,  # 7 days
+            max_age=60*60*24*7,
             path='/',
         )
         return response
@@ -44,6 +47,7 @@ class DeleteRefreshCookieView(generics.GenericAPIView):
     """Delete refresh token cookie."""
     permission_classes = [AllowAny]
     
+    @method_decorator(csrf_exempt)
     def post(self, request):
         response = JsonResponse({'success': True})
         response.delete_cookie('refresh_token', path='/')

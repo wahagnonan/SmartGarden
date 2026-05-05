@@ -15,6 +15,7 @@ urlpatterns = [
     path('api/users/', include('apps.users.urls')),
     path('api/sensors/', include('apps.sensors.urls')),
     path('api/irrigation/', include('apps.irrigation.urls')),
+    path('api/simulation/', include('apps.simulation.urls')),
 ]
 
 if settings.DEBUG:

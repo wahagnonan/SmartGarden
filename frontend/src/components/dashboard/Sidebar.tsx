@@ -11,6 +11,7 @@ import {
   User,
 } from "lucide-react";
 import { Logo } from "@/components/shared/Logo";
+import { useAuth } from "@/shared/hooks/useAuth";
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -22,6 +23,7 @@ const navigation = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { user, isAuthenticated } = useAuth();
 
   return (
     <div className="flex h-full w-64 flex-col" style={{ backgroundColor: 'var(--sg-primary)' }}>
@@ -54,17 +56,31 @@ export function Sidebar() {
 
       {/* User info */}
       <div className="border-t px-4 py-4" style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
-        <div className="flex items-center gap-3">
-          <div
-            className="h-9 w-9 rounded-full bg-white/20 flex items-center justify-center"
-          >
-            <User className="h-5 w-5 text-white" />
+        {isAuthenticated && user ? (
+          <div className="flex items-center gap-3">
+            <div
+              className="h-9 w-9 rounded-full bg-white/20 flex items-center justify-center"
+            >
+              <User className="h-5 w-5 text-white" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-white truncate">{user.username}</p>
+              <p className="text-xs text-white/60 truncate">{user.email}</p>
+            </div>
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-white truncate">John Doe</p>
-            <p className="text-xs text-white/60 truncate">john@example.com</p>
+        ) : (
+          <div className="flex items-center gap-3">
+            <div
+              className="h-9 w-9 rounded-full bg-white/20 flex items-center justify-center"
+            >
+              <User className="h-5 w-5 text-white" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-white truncate">Invité</p>
+              <p className="text-xs text-white/60 truncate">Non connecté</p>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

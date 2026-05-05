@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { getAccessToken, login as apiLogin, logout as apiLogout, getCurrentUser, setAccessToken } from "@/services/api";
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react";
+import { getAccessToken, login as apiLogin, logout as apiLogout, getCurrentUser, setAccessToken, refreshAccessToken } from "@/services/api";
 
 interface User {
   id: number;
@@ -12,8 +12,10 @@ interface User {
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
+  isAuthenticated: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -21,38 +23,70 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [initialCheckDone, setInitialCheckDone] = useState(false);
 
-  useEffect(() => {
-    checkAuth();
-  }, []);
-
-  async function checkAuth() {
-    const token = getAccessToken();
-    if (token) {
-      try {
+  const checkAuth = useCallback(async () => {
+    try {
+      const token = getAccessToken();
+      
+      if (token) {
         const userData = await getCurrentUser();
         setUser(userData as User);
+      }
+    } catch (error) {
+      try {
+        const refreshed = await refreshAccessToken();
+        
+        if (refreshed) {
+          const userData = await getCurrentUser();
+          setUser(userData as User);
+        } else {
+          setAccessToken(null);
+        }
       } catch {
         setAccessToken(null);
       }
+    } finally {
+      setIsLoading(false);
+      setInitialCheckDone(true);
     }
-    setIsLoading(false);
-  }
+  }, []);
 
-  async function handleLogin(username: string, password: string) {
-    const data = await apiLogin(username, password);
-    if (data.user) {
-      setUser(data.user as User);
-    }
-  }
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
 
-  async function handleLogout() {
+  const login = useCallback(async (username: string, password: string) => {
+    await apiLogin(username, password);
+    const userData = await getCurrentUser();
+    setUser(userData as User);
+  }, []);
+
+  const logout = useCallback(async () => {
     await apiLogout();
     setUser(null);
-  }
+  }, []);
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const userData = await getCurrentUser();
+      setUser(userData as User);
+    } catch {
+      setUser(null);
+    }
+  }, []);
+
+  const value = {
+    user,
+    isLoading: isLoading || !initialCheckDone,
+    isAuthenticated: !!user,
+    login,
+    logout,
+    refreshUser
+  };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login: handleLogin, logout: handleLogout }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );
