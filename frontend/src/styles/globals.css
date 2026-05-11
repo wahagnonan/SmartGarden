@@ -3,9 +3,6 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
-@plugin "daisyui" {
-  themes: smartgarden, light, dark;
-}
 
 @theme inline {
   --color-background: var(--background);
@@ -57,38 +54,83 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* SmartGarden Design System Colors */
+  --surface: #f8f9fa;
+  --surface-dim: #d9dadb;
+  --surface-bright: #f8f9fa;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f3f4f5;
+  --surface-container: #edeeef;
+  --surface-container-high: #e7e8e9;
+  --surface-container-highest: #e1e3e4;
+  --on-surface: #191c1d;
+  --on-surface-variant: #414844;
+  --inverse-surface: #2e3132;
+  --inverse-on-surface: #f0f1f2;
+  --outline: #717973;
+  --outline-variant: #c1c8c2;
+  --surface-tint: #3f6653;
+  
+  /* Primary */
+  --primary: #012d1d;
+  --on-primary: #ffffff;
+  --primary-container: #1b4332;
+  --on-primary-container: #86af99;
+  --inverse-primary: #a5d0b9;
+  
+  /* Secondary */
+  --secondary: #1f6d1a;
+  --on-secondary: #ffffff;
+  --secondary-container: #a4f792;
+  --on-secondary-container: #267320;
+  
+  /* Tertiary */
+  --tertiary: #002d1c;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #00452e;
+  --on-tertiary-container: #75b393;
+  
+  /* Fixed colors */
+  --primary-fixed: #c1ecd4;
+  --primary-fixed-dim: #a5d0b9;
+  --on-primary-fixed: #002114;
+  --on-primary-fixed-variant: #274e3d;
+  --secondary-fixed: #a4f792;
+  --secondary-fixed-dim: #89da79;
+  --on-secondary-fixed: #002201;
+  --on-secondary-fixed-variant: #005303;
+  --tertiary-fixed: #b1f0ce;
+  --tertiary-fixed-dim: #95d4b3;
+  --on-tertiary-fixed: #002114;
+  --on-tertiary-fixed-variant: #0e5138;
+  
+  /* Error */
+  --error: #ba1a1a;
+  --on-error: #ffffff;
+  --error-container: #ffdad6;
+  --on-error-container: #93000a;
+  
+  /* Background */
+  --background: #f8f9fa;
+  --on-background: #191c1d;
+  
+  /* Mapped for shadcn */
+  --card: #ffffff;
+  --card-foreground: #191c1d;
+  --popover: #ffffff;
+  --popover-foreground: #191c1d;
+  --foreground: #191c1d;
+  --muted: #edeeef;
+  --muted-foreground: #414844;
+  --accent: #a4f792;
+  --accent-foreground: #267320;
+  --destructive: #ba1a1a;
+  --border: #c1c8c2;
+  --input: #c1c8c2;
+  --ring: #012d1d;
+  
+  /* Radius */
+  --radius: 0.5rem;
 }
 
 .dark {

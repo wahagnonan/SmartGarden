@@ -3,15 +3,37 @@
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { register } from "@/services/api";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Eye, EyeOff, Loader2, Mail, User, Lock } from "lucide-react";
 
 export function RegisterForm() {
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+
+  function extractErrorMessage(errorStr: string): string {
+    try {
+      const errorObj = JSON.parse(errorStr);
+      const firstKey = Object.keys(errorObj)[0];
+      if (firstKey && errorObj[firstKey]) {
+        if (Array.isArray(errorObj[firstKey])) {
+          return errorObj[firstKey][0];
+        }
+        return errorObj[firstKey];
+      }
+    } catch {
+      return errorStr;
+    }
+    return "Erreur d'inscription";
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -33,7 +55,8 @@ export function RegisterForm() {
       await register(email, username, password);
       router.push("/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erreur d'inscription");
+      const errorMessage = err instanceof Error ? err.message : "Erreur d'inscription";
+      setError(extractErrorMessage(errorMessage));
     } finally {
       setIsLoading(false);
     }
@@ -42,82 +65,101 @@ export function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <div className="alert alert-error">
-          <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current shrink-0 h-5 w-5" fill="none" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>{error}</span>
+        <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
+          {error}
         </div>
       )}
       
-      <div className="form-control">
-        <label className="label">
-          <span className="label-text font-medium">Email</span>
-        </label>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="vous@exemple.com"
-          className="input input-bordered w-full"
-          required
-        />
+      <div className="space-y-2">
+        <Label htmlFor="email">Email</Label>
+        <div className="relative">
+          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            id="email"
+            type="email"
+            placeholder="vous@exemple.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="pl-10"
+            required
+          />
+        </div>
       </div>
       
-      <div className="form-control">
-        <label className="label">
-          <span className="label-text font-medium">Nom d&apos;utilisateur</span>
-        </label>
-        <input
-          type="text"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          placeholder="votre nom d'utilisateur"
-          className="input input-bordered w-full"
-          required
-        />
+      <div className="space-y-2">
+        <Label htmlFor="username">Nom d'utilisateur</Label>
+        <div className="relative">
+          <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            id="username"
+            type="text"
+            placeholder="votre nom d'utilisateur"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className="pl-10"
+            required
+          />
+        </div>
       </div>
       
-      <div className="form-control">
-        <label className="label">
-          <span className="label-text font-medium">Mot de passe</span>
-        </label>
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="••••••••"
-          className="input input-bordered w-full"
-          required
-          minLength={8}
-        />
-        <label className="label">
-          <span className="label-text-alt text-base-content/60">Minimum 8 caractères</span>
-        </label>
+      <div className="space-y-2">
+        <Label htmlFor="password">Mot de passe</Label>
+        <div className="relative">
+          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            id="password"
+            type={showPassword ? "text" : "password"}
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="pl-10 pr-10"
+            required
+            minLength={8}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
+        <p className="text-xs text-muted-foreground">Minimum 8 caractères</p>
       </div>
       
-      <div className="form-control">
-        <label className="label">
-          <span className="label-text font-medium">Confirmer le mot de passe</span>
-        </label>
-        <input
-          type="password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          placeholder="••••••••"
-          className="input input-bordered w-full"
-          required
-        />
+      <div className="space-y-2">
+        <Label htmlFor="confirmPassword">Confirmer le mot de passe</Label>
+        <div className="relative">
+          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            id="confirmPassword"
+            type={showConfirmPassword ? "text" : "password"}
+            placeholder="••••••••"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className="pl-10 pr-10"
+            required
+          />
+          <button
+            type="button"
+            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          >
+            {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div>
       </div>
       
-      <button
-        type="submit"
-        disabled={isLoading}
-        className="btn btn-primary w-full mt-6"
-      >
-        {isLoading && <span className="loading loading-spinner loading-sm" />}
-        Créer mon compte
-      </button>
+      <Button type="submit" disabled={isLoading} className="w-full mt-4 bg-green-600 hover:bg-green-700">
+        {isLoading ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Création en cours...
+          </>
+        ) : (
+          "Créer mon compte"
+        )}
+      </Button>
     </form>
   );
 }

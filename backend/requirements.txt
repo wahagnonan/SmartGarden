@@ -5,4 +5,3 @@ psycopg2-binary>=2.9
 python-dotenv>=1.0
 djangorestframework-simplejwt>=5.3
 djoser>=2.2
-social-auth-app-django>=5.4

@@ -52,41 +52,28 @@ function getHeaders(): Record<string, string> {
   return headers;
 }
 
-export async function storeRefreshToken(refresh: string): Promise<void> {
-  await fetch(`${API_BASE_URL}/api/users/set-cookie/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({ refresh }),
-  });
-}
-
 export async function login(username: string, password: string) {
-  const response = await fetch(`${API_BASE_URL}/api/auth/jwt/create/`, {
+  const response = await fetch(`${API_BASE_URL}/api/users/token/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
     body: JSON.stringify({ username, password }),
   });
 
-  const data = await handleResponse<{ access: string; refresh: string; user: { id: number; email: string; username: string } }>(response);
+  const data = await handleResponse<{ access: string; user: { id: number; email: string; username: string } }>(response);
   
   if (data.access) {
     accessToken = data.access;
-  }
-  
-  if (data.refresh) {
-    await storeRefreshToken(data.refresh);
   }
   
   return data;
 }
 
 export async function register(email: string, username: string, password: string) {
-  const response = await fetch(`${API_BASE_URL}/api/auth/users/`, {
+  const response = await fetch(`${API_BASE_URL}/api/users/register/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, username, password }),
+    body: JSON.stringify({ email, username, password, password2: password }),
   });
 
   if (!response.ok) {
@@ -97,17 +84,20 @@ export async function register(email: string, username: string, password: string
   return login(username, password);
 }
 
-export function logout() {
+export async function logout() {
   accessToken = null;
-  fetch(`${API_BASE_URL}/api/users/delete-cookie/`, {
-    method: "POST",
-    credentials: "include",
-  });
+  try {
+    await fetch(`${API_BASE_URL}/api/users/logout/`, {
+      method: "POST",
+      credentials: "include",
+    });
+  } catch {
+  }
 }
 
 export async function refreshAccessToken(): Promise<boolean> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/auth/jwt/refresh/`, {
+    const response = await fetch(`${API_BASE_URL}/api/users/token/refresh/`, {
       method: "POST",
       credentials: "include",
     });
@@ -127,7 +117,7 @@ export async function refreshAccessToken(): Promise<boolean> {
 }
 
 export async function getCurrentUser() {
-  const response = await fetch(`${API_BASE_URL}/api/auth/users/me/`, {
+  const response = await fetch(`${API_BASE_URL}/api/users/me/`, {
     headers: getHeaders(),
   });
 
@@ -138,35 +128,81 @@ export async function getCurrentUser() {
   return response.json();
 }
 
-export async function initGoogleOAuth(): Promise<void> {
-  const response = await fetch(
-    `${API_BASE_URL}/api/auth/o/google-oauth2/?redirect_uri=${encodeURIComponent(FRONTEND_CALLBACK)}`
-  );
-  const data = await handleResponse<{ authorization_url: string }>(response);
-  window.location.href = data.authorization_url;
+export interface Greenhouse {
+  id: string;
+  name: string;
+  location: string;
+  description?: string;
+  created_at: string;
+  updated_at: string;
 }
 
-export async function completeGoogleAuth(): Promise<void> {
-  const params = new URLSearchParams(window.location.search);
-  const code = params.get("code");
-  const state = params.get("state");
-  
-  if (!code || !state) {
-    throw new Error("Missing code or state");
-  }
+export interface CreateGreenhouseData {
+  name: string;
+  location: string;
+  description?: string;
+}
 
-  const response = await fetch(`${API_BASE_URL}/api/auth/o/google-oauth2/`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: new URLSearchParams({ code, state }),
+export async function getGreenhouses(): Promise<Greenhouse[]> {
+  const response = await fetch(`${API_BASE_URL}/api/core/greenhouses/`, {
+    headers: getHeaders(),
   });
 
-  const data = await handleResponse<{ access: string; refresh: string }>(response);
-  
-  if (data.access) {
-    accessToken = data.access;
-    await storeRefreshToken(data.refresh);
+  if (!response.ok) {
+    throw new ApiError(response.status, "Failed to fetch greenhouses");
+  }
+
+  return response.json();
+}
+
+export async function createGreenhouse(data: CreateGreenhouseData): Promise<Greenhouse> {
+  const response = await fetch(`${API_BASE_URL}/api/core/greenhouses/`, {
+    method: "POST",
+    headers: getHeaders(),
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    throw new ApiError(response.status, "Failed to create greenhouse");
+  }
+
+  return response.json();
+}
+
+export async function updateGreenhouse(id: string, data: CreateGreenhouseData): Promise<Greenhouse> {
+  const response = await fetch(`${API_BASE_URL}/api/core/greenhouses/${id}/`, {
+    method: "PATCH",
+    headers: getHeaders(),
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    throw new ApiError(response.status, "Failed to update greenhouse");
+  }
+
+  return response.json();
+}
+
+export async function deleteGreenhouse(id: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/core/greenhouses/${id}/`, {
+    method: "DELETE",
+    headers: getHeaders(),
+  });
+
+  if (!response.ok) {
+    throw new ApiError(response.status, "Failed to delete greenhouse");
   }
 }
+
+export async function getGreenhouse(id: string): Promise<Greenhouse> {
+  const response = await fetch(`${API_BASE_URL}/api/core/greenhouses/${id}/`, {
+    headers: getHeaders(),
+  });
+
+  if (!response.ok) {
+    throw new ApiError(response.status, "Failed to fetch greenhouse");
+  }
+
+  return response.json();
+}
+
