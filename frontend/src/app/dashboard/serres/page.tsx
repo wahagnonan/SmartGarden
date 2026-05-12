@@ -12,6 +12,22 @@ import {
   Edit,
   ChevronRight,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import {
   getGreenhouses,
   createGreenhouse,
@@ -115,7 +131,7 @@ export default function SerresPage() {
       await deleteGreenhouse(id);
       setDeleteConfirmId(null);
       await loadGreenhouses();
-    } catch (err) {
+    } catch {
       setError("Erreur lors de la suppression");
     }
   }
@@ -125,7 +141,7 @@ export default function SerresPage() {
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <Loader2 className="h-12 w-12 animate-spin mx-auto mb-4 text-primary" />
-          <p className="text-base-content/60">Chargement des serres...</p>
+          <p className="text-muted-foreground">Chargement des serres...</p>
         </div>
       </div>
     );
@@ -136,145 +152,136 @@ export default function SerresPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Mes Serres</h1>
-          <p className="text-sm text-base-content/60 mt-1">
-            {greenhouses.length} serre{greenhouses.length !== 1 ? 's' : ''} enregistrée{greenhouses.length !== 1 ? 's' : ''}
+          <p className="text-sm text-muted-foreground mt-1">
+            {greenhouses.length} serre{greenhouses.length !== 1 ? "s" : ""} enregistrée{greenhouses.length !== 1 ? "s" : ""}
           </p>
         </div>
-        <button className="btn btn-primary" onClick={openCreateDialog}>
+        <Button onClick={openCreateDialog}>
           <Plus className="h-4 w-4 mr-2" />
           Créer une serre
-        </button>
+        </Button>
       </div>
 
       {error && (
-        <div className="alert alert-error">
-          <AlertCircle className="h-5 w-5" />
+        <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
+          <AlertCircle className="h-5 w-5 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      {isDialogOpen && (
-        <div className="modal modal-open">
-          <div className="modal-box">
-            <h3 className="font-bold text-lg">
-              {editingSerre ? 'Modifier la serre' : 'Créer une nouvelle serre'}
-            </h3>
-            <p className="text-sm text-base-content/60 py-2">
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingSerre ? "Modifier la serre" : "Créer une nouvelle serre"}
+            </DialogTitle>
+            <DialogDescription>
               {editingSerre
-                ? 'Modifiez les informations de votre serre.'
-                : 'Ajoutez une nouvelle serre à votre jardin.'}
-            </p>
-            <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-              <div className="form-control">
-                <label className="label">
-                  <span className="label-text font-medium">Nom de la serre</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="Serre principale"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="input input-bordered"
-                  required
-                />
+                ? "Modifiez les informations de votre serre."
+                : "Ajoutez une nouvelle serre à votre jardin."}
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4 px-6">
+            <div className="space-y-2">
+              <Label htmlFor="name">Nom de la serre</Label>
+              <Input
+                id="name"
+                placeholder="Serre principale"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="location">Localisation</Label>
+              <Input
+                id="location"
+                placeholder="Jardin arrière"
+                value={formData.location}
+                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="description">Description (optionnel)</Label>
+              <Input
+                id="description"
+                placeholder="Description de la serre..."
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              />
+            </div>
+            {submitError && (
+              <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{submitError}</span>
               </div>
-              <div className="form-control">
-                <label className="label">
-                  <span className="label-text font-medium">Localisation</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="Jardin arrière"
-                  value={formData.location}
-                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                  className="input input-bordered"
-                  required
-                />
-              </div>
-              <div className="form-control">
-                <label className="label">
-                  <span className="label-text font-medium">Description (optionnel)</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="Description de la serre..."
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="input input-bordered"
-                />
-              </div>
-              {submitError && (
-                <div className="alert alert-error text-sm">
-                  <AlertCircle className="h-4 w-4" />
-                  <span>{submitError}</span>
-                </div>
-              )}
-              <div className="modal-action">
-                <button type="button" className="btn btn-ghost" onClick={closeDialog}>
-                  Annuler
-                </button>
-                <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                      Enregistrement...
-                    </>
-                  ) : (
-                    editingSerre ? 'Enregistrer' : 'Créer'
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-          <div className="modal-backdrop" onClick={closeDialog}></div>
-        </div>
-      )}
+            )}
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={closeDialog}>
+                Annuler
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    Enregistrement...
+                  </>
+                ) : (
+                  editingSerre ? "Enregistrer" : "Créer"
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {greenhouses.length === 0 ? (
-        <div className="card bg-base-100 shadow-sm border border-base-200">
-          <div className="card-body items-center justify-center py-12">
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-12">
             <Home className="h-12 w-12 mb-4 text-primary" />
-            <h2 className="card-title text-lg">Aucune serre</h2>
-            <p className="text-center text-base-content/60 mb-4">
+            <CardTitle className="text-lg mb-2">Aucune serre</CardTitle>
+            <p className="text-center text-muted-foreground mb-4">
               Vous n&apos;avez pas encore de serre enregistrée.
               <br />
               Cliquez sur &quot;Créer une serre&quot; pour commencer.
             </p>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {greenhouses.map((serre) => (
-            <div key={serre.id} className="card bg-base-100 shadow-sm border border-base-200 relative group">
-              <div 
-                className="card-body cursor-pointer"
+            <Card key={serre.id} className="relative group cursor-pointer">
+              <CardContent
+                className="pt-6"
                 onClick={() => router.push(`/dashboard/serres/${serre.id}`)}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Home className="h-5 w-5 text-primary" />
-                    <h3 className="card-title text-base">{serre.name}</h3>
+                    <CardTitle className="text-base">{serre.name}</CardTitle>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-base-content/40 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ChevronRight className="h-4 w-4 text-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
-                <div className="flex items-center gap-2 text-sm text-base-content/60 mt-2">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground mt-2">
                   <MapPin className="h-4 w-4" />
                   {serre.location}
                 </div>
                 {serre.description && (
-                  <p className="text-sm text-base-content/60 line-clamp-2 mt-2">
+                  <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
                     {serre.description}
                   </p>
                 )}
-                <p className="text-xs text-base-content/40 mt-3">
-                  Créée le {new Date(serre.created_at).toLocaleDateString('fr-FR')}
+                <p className="text-xs text-muted-foreground/60 mt-3">
+                  Créée le {new Date(serre.created_at).toLocaleDateString("fr-FR")}
                 </p>
-              </div>
+              </CardContent>
               <div className="absolute top-3 right-3 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 {deleteConfirmId === serre.id ? (
                   <>
-                    <button
-                      className="btn btn-xs btn-error"
+                    <Button
+                      variant="destructive"
+                      size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleDelete(serre.id);
@@ -282,9 +289,10 @@ export default function SerresPage() {
                       title="Confirmer la suppression"
                     >
                       <Trash2 className="h-3 w-3" />
-                    </button>
-                    <button
-                      className="btn btn-xs btn-ghost"
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         setDeleteConfirmId(null);
@@ -292,12 +300,13 @@ export default function SerresPage() {
                       title="Annuler"
                     >
                       ✕
-                    </button>
+                    </Button>
                   </>
                 ) : (
                   <>
-                    <button
-                      className="btn btn-xs btn-ghost"
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         openEditDialog(serre);
@@ -305,9 +314,10 @@ export default function SerresPage() {
                       title="Modifier"
                     >
                       <Edit className="h-3 w-3" />
-                    </button>
-                    <button
-                      className="btn btn-xs btn-ghost"
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={(e) => {
                         e.stopPropagation();
                         setDeleteConfirmId(serre.id);
@@ -315,11 +325,11 @@ export default function SerresPage() {
                       title="Supprimer"
                     >
                       <Trash2 className="h-3 w-3" />
-                    </button>
+                    </Button>
                   </>
                 )}
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}

@@ -1,13 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { getAccessToken, login as apiLogin, logout as apiLogout, getCurrentUser, setAccessToken } from "@/services/api";
-
-interface User {
-  id: number;
-  email: string;
-  username: string;
-}
+import { getAccessToken, login as apiLogin, logout as apiLogout, getCurrentUser, setAccessToken, refreshAccessToken } from "@/services/api";
+import type { User } from "@/features/auth/types";
 
 interface AuthContextType {
   user: User | null;
@@ -23,21 +18,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    checkAuth();
-  }, []);
+    const tryRestore = getAccessToken()
+      ? Promise.resolve(getAccessToken())
+      : refreshAccessToken().then((ok) => (ok ? getAccessToken() : null));
 
-  async function checkAuth() {
-    const token = getAccessToken();
-    if (token) {
-      try {
-        const userData = await getCurrentUser();
-        setUser(userData as User);
-      } catch {
-        setAccessToken(null);
-      }
-    }
-    setIsLoading(false);
-  }
+    tryRestore.then((token) => {
+      if (!token) { setIsLoading(false); return; }
+      getCurrentUser()
+        .then((data) => setUser(data as User))
+        .catch(() => { setAccessToken(null); setUser(null); })
+        .finally(() => setIsLoading(false));
+    });
+  }, []);
 
   async function handleLogin(username: string, password: string) {
     const data = await apiLogin(username, password);

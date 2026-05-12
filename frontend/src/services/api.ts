@@ -1,5 +1,4 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-const FRONTEND_CALLBACK = "http://localhost:3000/auth/callback";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -17,6 +16,9 @@ export function getAccessToken(): string | null {
 export function setAccessToken(token: string | null): void {
   accessToken = token;
 }
+
+let isRefreshing = false;
+let refreshPromise: Promise<boolean> | null = null;
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
@@ -38,6 +40,42 @@ async function handleResponse<T>(response: Response): Promise<T> {
   } catch {
     throw new ApiError(response.status, "Invalid JSON response");
   }
+}
+
+async function fetchWithAuth<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      ...getHeaders(),
+      ...(options.headers || {}),
+    },
+  });
+
+  if (response.status === 401 && !url.includes("/token/refresh/")) {
+    if (!isRefreshing) {
+      isRefreshing = true;
+      refreshPromise = refreshAccessToken();
+    }
+
+    const refreshed = await refreshPromise;
+    isRefreshing = false;
+    refreshPromise = null;
+
+    if (refreshed) {
+      const retryResponse = await fetch(url, {
+        ...options,
+        headers: {
+          ...getHeaders(),
+          ...(options.headers || {}),
+        },
+      });
+      return handleResponse<T>(retryResponse);
+    }
+
+    accessToken = null;
+  }
+
+  return handleResponse<T>(response);
 }
 
 function getHeaders(): Record<string, string> {
@@ -117,15 +155,7 @@ export async function refreshAccessToken(): Promise<boolean> {
 }
 
 export async function getCurrentUser() {
-  const response = await fetch(`${API_BASE_URL}/api/users/me/`, {
-    headers: getHeaders(),
-  });
-
-  if (!response.ok) {
-    throw new ApiError(response.status, "Not authenticated");
-  }
-
-  return response.json();
+  return fetchWithAuth(`${API_BASE_URL}/api/users/me/`);
 }
 
 export interface Greenhouse {
@@ -144,65 +174,29 @@ export interface CreateGreenhouseData {
 }
 
 export async function getGreenhouses(): Promise<Greenhouse[]> {
-  const response = await fetch(`${API_BASE_URL}/api/core/greenhouses/`, {
-    headers: getHeaders(),
-  });
-
-  if (!response.ok) {
-    throw new ApiError(response.status, "Failed to fetch greenhouses");
-  }
-
-  return response.json();
-}
-
-export async function createGreenhouse(data: CreateGreenhouseData): Promise<Greenhouse> {
-  const response = await fetch(`${API_BASE_URL}/api/core/greenhouses/`, {
-    method: "POST",
-    headers: getHeaders(),
-    body: JSON.stringify(data),
-  });
-
-  if (!response.ok) {
-    throw new ApiError(response.status, "Failed to create greenhouse");
-  }
-
-  return response.json();
-}
-
-export async function updateGreenhouse(id: string, data: CreateGreenhouseData): Promise<Greenhouse> {
-  const response = await fetch(`${API_BASE_URL}/api/core/greenhouses/${id}/`, {
-    method: "PATCH",
-    headers: getHeaders(),
-    body: JSON.stringify(data),
-  });
-
-  if (!response.ok) {
-    throw new ApiError(response.status, "Failed to update greenhouse");
-  }
-
-  return response.json();
-}
-
-export async function deleteGreenhouse(id: string): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/api/core/greenhouses/${id}/`, {
-    method: "DELETE",
-    headers: getHeaders(),
-  });
-
-  if (!response.ok) {
-    throw new ApiError(response.status, "Failed to delete greenhouse");
-  }
+  return fetchWithAuth(`${API_BASE_URL}/api/serres/`);
 }
 
 export async function getGreenhouse(id: string): Promise<Greenhouse> {
-  const response = await fetch(`${API_BASE_URL}/api/core/greenhouses/${id}/`, {
-    headers: getHeaders(),
-  });
-
-  if (!response.ok) {
-    throw new ApiError(response.status, "Failed to fetch greenhouse");
-  }
-
-  return response.json();
+  return fetchWithAuth(`${API_BASE_URL}/api/serres/${id}/`);
 }
 
+export async function createGreenhouse(data: CreateGreenhouseData): Promise<Greenhouse> {
+  return fetchWithAuth(`${API_BASE_URL}/api/serres/`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateGreenhouse(id: string, data: Partial<CreateGreenhouseData>): Promise<Greenhouse> {
+  return fetchWithAuth(`${API_BASE_URL}/api/serres/${id}/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteGreenhouse(id: string): Promise<void> {
+  return fetchWithAuth(`${API_BASE_URL}/api/serres/${id}/`, {
+    method: "DELETE",
+  });
+}

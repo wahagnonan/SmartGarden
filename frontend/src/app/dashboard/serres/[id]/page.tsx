@@ -4,71 +4,41 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getGreenhouse, ApiError } from "@/services/api";
 import { Home, ArrowLeft, MapPin, Loader2, AlertCircle, Thermometer, Droplets, Sun } from "lucide-react";
-
-interface GreenhouseData {
-  id: string;
-  name: string;
-  location: string;
-  description?: string;
-  created_at: string;
-  updated_at: string;
-}
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Greenhouse } from "@/services/api";
 
 export default function SerreDetailPage() {
   const params = useParams();
   const router = useRouter();
   const serreId = params.id as string;
-  
-  const [serre, setSerre] = useState<GreenhouseData | null>(null);
+  const [serre, setSerre] = useState<Greenhouse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function loadSerre() {
-      try {
-        setIsLoading(true);
-        const data = await getGreenhouse(serreId);
-        setSerre(data);
-      } catch (err) {
-        if (err instanceof ApiError) {
-          setError(err.message);
-        } else {
-          setError("Erreur lors du chargement de la serre");
-        }
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    
-    if (serreId) {
-      loadSerre();
-    }
+    if (!serreId) return;
+    getGreenhouse(serreId)
+      .then((data) => { setSerre(data); setError(null); })
+      .catch((err) => {
+        setError(err instanceof ApiError ? err.message : "Erreur lors du chargement");
+      })
+      .finally(() => setIsLoading(false));
   }, [serreId]);
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="space-y-6">
-        <button className="btn btn-ghost btn-sm" onClick={() => router.back()}>
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Retour
-        </button>
-        <div className="card bg-base-100 shadow-sm border border-base-200">
-          <div className="card-body items-center justify-center py-12">
-            <AlertCircle className="h-12 w-12 mb-4 text-error" />
-            <p className="text-error">{error}</p>
-            <button className="btn btn-primary mt-4" onClick={() => router.push('/dashboard/serres')}>
-              Retour aux serres
-            </button>
-          </div>
-        </div>
+      <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
+        <AlertCircle className="h-5 w-5 shrink-0" />
+        <span>{error}</span>
       </div>
     );
   }
@@ -77,16 +47,15 @@ export default function SerreDetailPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <button className="btn btn-ghost btn-sm" onClick={() => router.push('/dashboard/serres')}>
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Retour
-          </button>
+          <Button variant="ghost" size="icon" onClick={() => router.push("/dashboard/serres")}>
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
           <div>
             <div className="flex items-center gap-2">
-              <Home className="h-6 w-6 text-primary" />
-              <h1 className="text-2xl font-bold">{serre?.name}</h1>
+              <Home className="h-5 w-5 text-primary" />
+              <h1 className="text-xl font-bold">{serre?.name}</h1>
             </div>
-            <div className="flex items-center gap-2 text-sm text-base-content/60 mt-1">
+            <div className="flex items-center gap-1 text-sm text-muted-foreground mt-0.5">
               <MapPin className="h-4 w-4" />
               {serre?.location}
             </div>
@@ -94,85 +63,91 @@ export default function SerreDetailPage() {
         </div>
       </div>
 
-      <div className="card bg-base-100 shadow-sm border border-base-200">
-        <div className="card-body">
-          <h2 className="card-title">Détails de la serre</h2>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mt-4">
-            <div className="stat bg-base-200 rounded-lg">
-              <div className="stat-figure text-primary">
-                <Thermometer className="h-8 w-8" />
-              </div>
-              <div className="stat-title">Température</div>
-              <div className="stat-value text-2xl">--°C</div>
-              <div className="stat-desc">En attente de données</div>
-            </div>
-            <div className="stat bg-base-200 rounded-lg">
-              <div className="stat-figure text-primary">
-                <Droplets className="h-8 w-8" />
-              </div>
-              <div className="stat-title">Humidité</div>
-              <div className="stat-value text-2xl">--%</div>
-              <div className="stat-desc">En attente de données</div>
-            </div>
-            <div className="stat bg-base-200 rounded-lg">
-              <div className="stat-figure text-primary">
-                <Sun className="h-8 w-8" />
-              </div>
-              <div className="stat-title">Luminosité</div>
-              <div className="stat-value text-2xl">-- lux</div>
-              <div className="stat-desc">En attente de données</div>
-            </div>
-            <div className="stat bg-base-200 rounded-lg">
-              <div className="stat-figure text-primary">
-                <Droplets className="h-8 w-8" />
-              </div>
-              <div className="stat-title">Humidité sol</div>
-              <div className="stat-value text-2xl">--%</div>
-              <div className="stat-desc">En attente de données</div>
-            </div>
-          </div>
-          
-          {serre?.description && (
-            <div className="mt-6">
-              <h3 className="font-semibold mb-2">Description</h3>
-              <p className="text-base-content/70">{serre.description}</p>
-            </div>
-          )}
-          
-          <div className="mt-6 text-sm text-base-content/50">
-            <p>Créée le: {serre ? new Date(serre.created_at).toLocaleDateString('fr-FR') : '--'}</p>
-            <p>Dernière mise à jour: {serre ? new Date(serre.updated_at).toLocaleDateString('fr-FR') : '--'}</p>
-          </div>
-        </div>
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardContent className="p-4 text-center">
+            <Thermometer className="h-6 w-6 text-primary mx-auto mb-2" />
+            <p className="text-xs text-muted-foreground">Température</p>
+            <p className="text-lg font-bold">--°C</p>
+            <p className="text-[10px] text-muted-foreground">En attente</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 text-center">
+            <Droplets className="h-6 w-6 text-blue-500 mx-auto mb-2" />
+            <p className="text-xs text-muted-foreground">Humidité</p>
+            <p className="text-lg font-bold">--%</p>
+            <p className="text-[10px] text-muted-foreground">En attente</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 text-center">
+            <Sun className="h-6 w-6 text-yellow-500 mx-auto mb-2" />
+            <p className="text-xs text-muted-foreground">Luminosité</p>
+            <p className="text-lg font-bold">-- lux</p>
+            <p className="text-[10px] text-muted-foreground">En attente</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 text-center">
+            <Droplets className="h-6 w-6 text-cyan-500 mx-auto mb-2" />
+            <p className="text-xs text-muted-foreground">Humidité sol</p>
+            <p className="text-lg font-bold">--%</p>
+            <p className="text-[10px] text-muted-foreground">En attente</p>
+          </CardContent>
+        </Card>
       </div>
 
-      <div className="card bg-base-100 shadow-sm border border-base-200">
-        <div className="card-body">
-          <h2 className="card-title">Capteurs</h2>
-          <p className="text-base-content/60 mt-2">
+      {serre?.description && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Description</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">{serre.description}</p>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">Informations</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-1 text-sm text-muted-foreground">
+          <p>Créée le : {serre ? new Date(serre.created_at).toLocaleDateString("fr-FR") : "--"}</p>
+          <p>Dernière mise à jour : {serre ? new Date(serre.updated_at).toLocaleDateString("fr-FR") : "--"}</p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">Capteurs</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">
             Connectez des capteurs à cette serre pour voir les données en temps réel.
           </p>
           <div className="overflow-x-auto mt-4">
-            <table className="table table-zebra">
+            <table className="w-full text-sm">
               <thead>
-                <tr>
-                  <th>Nom</th>
-                  <th>Type</th>
-                  <th>Statut</th>
-                  <th>Dernière lecture</th>
+                <tr className="border-b text-muted-foreground">
+                  <th className="text-left py-2 px-2 font-medium">Nom</th>
+                  <th className="text-left py-2 px-2 font-medium">Type</th>
+                  <th className="text-left py-2 px-2 font-medium">Statut</th>
+                  <th className="text-left py-2 px-2 font-medium">Dernière lecture</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td colSpan={4} className="text-center text-base-content/50 py-8">
-                    Aucun传感器 connecté
+                  <td colSpan={4} className="text-center py-8 text-muted-foreground">
+                    Aucun capteur connecté
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
