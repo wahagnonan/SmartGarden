@@ -6,7 +6,7 @@ from .base import *
 
 DEBUG = True
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['*', 'localhost', '127.0.0.1']
 
 DATABASES = {
     'default': {
@@ -15,10 +15,12 @@ DATABASES = {
     }
 }
 
-# INSTALLED_APPS += ['django_extensions']
-
-REST_FRAMEWORK['DEFAULT_PERMISSION_CLASSES'] = [
-    'rest_framework.permissions.AllowAny',
-]
-
 CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_CREDENTIALS = True
+
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
+
+SOCIAL_AUTH_ALLOWED_REDIRECT_URIS = [
+    "http://localhost:3000/auth/callback",
+]

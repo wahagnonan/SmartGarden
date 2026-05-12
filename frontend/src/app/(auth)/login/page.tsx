@@ -1,7 +1,65 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { LoginForm } from "@/features/auth/components/LoginForm";
+import { SocialLoginButtons } from "@/features/auth/components/SocialLoginButtons";
+
+function LoginFormWrapper() {
+  return (
+    <div className="space-y-6">
+      <LoginForm />
+      
+      <div className="relative py-2">
+        <div className="absolute inset-0 flex items-center">
+          <div className="w-full border-t border-outline-variant" />
+        </div>
+        <div className="relative flex justify-center text-xs">
+          <span className="bg-surface-container-lowest px-3 text-on-surface-variant uppercase tracking-wider font-semibold">
+            ou continuer avec
+          </span>
+        </div>
+      </div>
+      
+      <SocialLoginButtons />
+    </div>
+  );
+}
+
 export default function LoginPage() {
   return (
-    <div className="flex flex-1 items-center justify-center">
-      <h1>Login Page</h1>
+    <div className="min-h-screen flex items-center justify-center bg-surface relative overflow-hidden">
+      {/* Background decorative elements */}
+      <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-primary-fixed/20 rounded-full blur-[150px] pointer-events-none"></div>
+      <div className="absolute bottom-0 left-0 w-[40%] h-[40%] bg-secondary-container/20 rounded-full blur-[120px] pointer-events-none"></div>
+
+      <div className="relative z-10 w-full max-w-md p-6 sm:p-8">
+        {/* Glassmorphism Card */}
+        <div className="bg-white/80 backdrop-blur-xl border border-white/40 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+          <div className="p-8">
+            <div className="text-center mb-8">
+              <Link href="/">
+                <img src="/logo.svg" alt="SmartGarden" className="h-16 w-auto mx-auto" />
+              </Link>
+              <h2 className="text-2xl font-bold text-on-surface mt-6">Connexion</h2>
+              <p className="text-on-surface-variant mt-2">
+                Connectez-vous pour accéder à votre jardin
+              </p>
+            </div>
+            
+            <Suspense fallback={<div className="text-center py-4">Chargement...</div>}>
+              <LoginFormWrapper />
+            </Suspense>
+            
+            <div className="text-center mt-8">
+              <p className="text-on-surface-variant text-sm">
+                Pas de compte?{" "}
+                <Link href="/register" className="text-primary font-semibold hover:underline">
+                  Créer un compte
+                </Link>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
