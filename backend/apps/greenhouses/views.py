@@ -1,3 +1,4 @@
+from django.db.models import OuterRef, Subquery
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -30,11 +31,15 @@ class SensorDeviceViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return SensorDevice.objects.filter(
+        qs = SensorDevice.objects.filter(
             greenhouse__owner=self.request.user,
             greenhouse__is_active=True,
             is_active=True,
         )
+        greenhouse_id = self.request.query_params.get("greenhouse_id")
+        if greenhouse_id:
+            qs = qs.filter(greenhouse_id=greenhouse_id)
+        return qs
 
 
 class SensorReadingViewSet(viewsets.ReadOnlyModelViewSet):
@@ -54,11 +59,20 @@ class SensorReadingViewSet(viewsets.ReadOnlyModelViewSet):
         if greenhouse_id:
             qs = qs.filter(greenhouse_id=greenhouse_id)
 
+        latest_ids = (
+            SensorReading.objects
+            .filter(greenhouse__owner=request.user, device=OuterRef("device"))
+            .order_by("-created_at")
+            .values("id")[:1]
+        )
+
+        if greenhouse_id:
+            latest_ids = latest_ids.filter(greenhouse_id=greenhouse_id)
+
         readings = (
             qs
+            .filter(id__in=Subquery(latest_ids))
             .select_related("device", "greenhouse")
-            .order_by("device", "-created_at")
-            .distinct("device")
         )
         serializer = self.get_serializer(readings, many=True)
         return Response(serializer.data)
@@ -95,15 +109,24 @@ class PairDeviceView(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
-        device, created = SensorDevice.objects.update_or_create(
-            device_id=serializer.validated_data["device_id"],
-            defaults={
-                "greenhouse": greenhouse,
-                "sensor_type": serializer.validated_data["sensor_type"],
-            },
-        )
+        device_id = serializer.validated_data["device_id"]
+        device = SensorDevice.objects.filter(device_id=device_id).first()
 
-        return Response(
-            SensorDeviceSerializer(device).data,
-            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        if device:
+            if device.greenhouse.owner != request.user:
+                return Response(
+                    {"detail": "Ce capteur est déjà associé à une autre serre."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+            device.greenhouse = greenhouse
+            device.sensor_type = serializer.validated_data["sensor_type"]
+            device.is_active = True
+            device.save()
+            return Response(SensorDeviceSerializer(device).data, status=status.HTTP_200_OK)
+
+        device = SensorDevice.objects.create(
+            device_id=device_id,
+            greenhouse=greenhouse,
+            sensor_type=serializer.validated_data["sensor_type"],
         )
+        return Response(SensorDeviceSerializer(device).data, status=status.HTTP_201_CREATED)

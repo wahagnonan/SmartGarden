@@ -1,5 +1,6 @@
 import json
 import logging
+from datetime import timedelta
 from django.conf import settings
 from django.utils import timezone
 import paho.mqtt.client as mqtt
@@ -62,10 +63,19 @@ def check_automation_rules(reading: SensorReading):
             triggered = metric_value == rule.threshold
 
         if triggered:
+            now = timezone.now()
+            if rule.last_triggered_at and (now - rule.last_triggered_at) < timedelta(seconds=rule.cooldown_seconds):
+                logger.info(
+                    "Rule %s still in cooldown (%ss)", rule.id, rule.cooldown_seconds,
+                )
+                continue
+
             logger.info(
                 "Rule triggered: %s %s %s → %s (value=%s)",
                 rule.metric, rule.operator, rule.threshold, rule.action, metric_value,
             )
+
+            AutomationRule.objects.filter(id=rule.id).update(last_triggered_at=now)
             publish_command(reading.device.device_id, rule.action, f"{rule.metric}_{rule.operator}_{rule.threshold}")
 
 

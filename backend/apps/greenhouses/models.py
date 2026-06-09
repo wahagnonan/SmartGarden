@@ -18,7 +18,12 @@ class Greenhouse(TimeStampedModel, ActiveModel):
     pairing_code = models.CharField(max_length=32, unique=True, editable=False)
 
     class Meta:
-        unique_together = ("owner", "name")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "name"],
+                name="unique_greenhouse_name_per_owner",
+            )
+        ]
         ordering = ["-created_at"]
 
     def save(self, *args, **kwargs):
@@ -86,6 +91,24 @@ class SensorReading(TimeStampedModel):
 
 
 class AutomationRule(TimeStampedModel, ActiveModel):
+    METRICS = {
+        "temperature": "Température",
+        "ph": "pH",
+        "humidity": "Humidité air",
+        "soil_humidity": "Humidité sol",
+        "luminosity": "Luminosité",
+        "gas_state": "État gaz",
+        "water_level": "Niveau eau",
+    }
+
+    OPERATORS = {
+        "<": "<",
+        "<=": "<=",
+        ">": ">",
+        ">=": ">=",
+        "==": "==",
+    }
+
     ACTIONS = {
         "start_pump": "Start Pump",
         "stop_pump": "Stop Pump",
@@ -101,10 +124,12 @@ class AutomationRule(TimeStampedModel, ActiveModel):
         on_delete=models.CASCADE,
         related_name="automation_rules"
     )
-    metric = models.CharField(max_length=50)
-    operator = models.CharField(max_length=10)
+    metric = models.CharField(max_length=50, choices=sorted(METRICS.items()))
+    operator = models.CharField(max_length=10, choices=sorted(OPERATORS.items()))
     threshold = models.FloatField()
     action = models.CharField(max_length=50, choices=sorted(ACTIONS.items()))
+    cooldown_seconds = models.PositiveIntegerField(default=300)
+    last_triggered_at = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return f"{self.metric} {self.operator} {self.threshold} → {self.action}"
