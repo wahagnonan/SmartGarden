@@ -163,6 +163,8 @@ export interface Greenhouse {
   name: string;
   location: string;
   description?: string;
+  pairing_code: string;
+  is_active: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -174,29 +176,49 @@ export interface CreateGreenhouseData {
 }
 
 export async function getGreenhouses(): Promise<Greenhouse[]> {
-  return fetchWithAuth(`${API_BASE_URL}/api/serres/`);
+  return fetchWithAuth(`${API_BASE_URL}/api/greenhouses/`);
 }
 
 export async function getGreenhouse(id: string): Promise<Greenhouse> {
-  return fetchWithAuth(`${API_BASE_URL}/api/serres/${id}/`);
+  return fetchWithAuth(`${API_BASE_URL}/api/greenhouses/${id}/`);
 }
 
 export async function createGreenhouse(data: CreateGreenhouseData): Promise<Greenhouse> {
-  return fetchWithAuth(`${API_BASE_URL}/api/serres/`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/greenhouses/`, {
     method: "POST",
     body: JSON.stringify(data),
   });
 }
 
 export async function updateGreenhouse(id: string, data: Partial<CreateGreenhouseData>): Promise<Greenhouse> {
-  return fetchWithAuth(`${API_BASE_URL}/api/serres/${id}/`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/greenhouses/${id}/`, {
     method: "PATCH",
     body: JSON.stringify(data),
   });
 }
 
 export async function deleteGreenhouse(id: string): Promise<void> {
-  return fetchWithAuth(`${API_BASE_URL}/api/serres/${id}/`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/greenhouses/${id}/`, {
     method: "DELETE",
   });
+}
+
+export interface SensorReading {
+  id: string;
+  greenhouse: string;
+  device: string;
+  temperature: number | null;
+  ph: number | null;
+  humidity: number | null;
+  soil_humidity: number | null;
+  luminosity: number | null;
+  gas_state: boolean | null;
+  water_level: number | null;
+  raw_payload: Record<string, unknown>;
+  created_at: string;
+}
+
+export async function getLatestReadings(greenhouseId?: string): Promise<SensorReading[]> {
+  const params = greenhouseId ? `?greenhouse_id=${greenhouseId}` : "";
+  return fetchWithAuth(`${API_BASE_URL}/api/readings/latest/${params}`);
 }

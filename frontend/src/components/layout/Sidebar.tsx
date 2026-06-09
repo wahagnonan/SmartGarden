@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Thermometer, Sprout } from "lucide-react";
+import { LayoutDashboard, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface SidebarProps {
@@ -12,8 +12,7 @@ interface SidebarProps {
 
 const menuItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Capteurs", href: "/dashboard/sensors", icon: Thermometer },
-  { label: "Irrigation", href: "/dashboard/irrigation", icon: Sprout },
+  { label: "Serres", href: "/dashboard/serres", icon: Home },
 ];
 
 export function Sidebar({ isOpen = true, onClose }: SidebarProps) {

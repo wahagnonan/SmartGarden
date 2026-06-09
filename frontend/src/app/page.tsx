@@ -32,7 +32,7 @@ export default function LandingPage() {
               </Button>
             </Link>
             <Link href="/register">
-              <Button className="bg-green-600 hover:bg-green-700">
+              <Button>
                 Commencer gratuitement
               </Button>
             </Link>
@@ -67,7 +67,7 @@ export default function LandingPage() {
               
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link href="/register">
-                  <Button size="lg" className="bg-green-600 hover:bg-green-700 px-8 h-12 text-base">
+                  <Button size="lg" className="px-8 h-12 text-base">
                     Essai gratuit
                     <ArrowRight className="ml-2 w-4 h-4" />
                   </Button>
@@ -182,7 +182,7 @@ export default function LandingPage() {
                 </div>
                 
                 <Link href="/register">
-                  <Button className="mt-8 bg-primary hover:bg-primary/90">
+                  <Button className="mt-8">
                     Créer un compte gratuitement
                   </Button>
                 </Link>

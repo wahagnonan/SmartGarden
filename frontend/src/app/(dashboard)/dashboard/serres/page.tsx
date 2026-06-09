@@ -272,9 +272,14 @@ export default function SerresPage() {
                     {serre.description}
                   </p>
                 )}
-                <p className="text-xs text-muted-foreground/60 mt-3">
-                  Créée le {new Date(serre.created_at).toLocaleDateString("fr-FR")}
-                </p>
+                <div className="flex items-center justify-between mt-3">
+                  <code className="text-xs bg-muted px-2 py-0.5 rounded font-mono tracking-wider">
+                    {serre.pairing_code}
+                  </code>
+                  <p className="text-xs text-muted-foreground/60">
+                    {new Date(serre.created_at).toLocaleDateString("fr-FR")}
+                  </p>
+                </div>
               </CardContent>
               <div className="absolute top-3 right-3 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 {deleteConfirmId === serre.id ? (
