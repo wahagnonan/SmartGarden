@@ -150,7 +150,7 @@ export function RegisterForm() {
         </div>
       </div>
       
-      <Button type="submit" disabled={isLoading} className="w-full mt-4 bg-green-600 hover:bg-green-700">
+      <Button type="submit" disabled={isLoading} className="w-full mt-4">
         {isLoading ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

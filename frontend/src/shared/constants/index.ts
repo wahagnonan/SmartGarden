@@ -11,6 +11,7 @@ export const ROUTES = {
   HOME: "/",
   LOGIN: "/login",
   DASHBOARD: "/dashboard",
+  SERRES: "/dashboard/serres",
   SENSORS: "/dashboard/sensors",
   IRRIGATION: "/dashboard/irrigation",
 } as const;
