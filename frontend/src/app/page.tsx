@@ -1,7 +1,8 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Thermometer, Droplets, Leaf, ArrowRight, CheckCircle2, Sprout } from "lucide-react";
+import { Thermometer, Droplets, Leaf, ArrowRight, CheckCircle2 } from "lucide-react";
 
 export default function LandingPage() {
   return (
@@ -10,7 +11,14 @@ export default function LandingPage() {
       <header className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-lg border-b border-border/40">
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <img src="/logo.svg" alt="SmartGarden" className="h-12 w-auto" />
+            <Image
+              src="/logo.svg"
+              alt="SmartGarden"
+              width={180}
+              height={48}
+              className="h-12 w-auto"
+              priority
+            />
           </Link>
           
           <nav className="hidden md:flex items-center gap-8">
@@ -105,7 +113,7 @@ export default function LandingPage() {
                 Tout ce dont vous avez besoin
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Une suite complète d'outils pour gérer vos serres efficacement
+                Une suite complète d&apos;outils pour gérer vos serres efficacement
               </p>
             </div>
 
@@ -134,8 +142,8 @@ export default function LandingPage() {
                     Irrigation Intelligente
                   </h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    Systèmes d'arrosage automatisés basés sur les besoins réels 
-                    de vos plantes. Économisez l'eau sans compromis.
+                    Systèmes d&apos;arrosage automatisés basés sur les besoins réels
+                    de vos plantes. Économisez l&apos;eau sans compromis.
                   </p>
                 </CardContent>
               </Card>
@@ -273,7 +281,13 @@ export default function LandingPage() {
       <footer className="bg-muted/50 border-t border-border py-12">
         <div className="container mx-auto px-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <img src="/logo.svg" alt="SmartGarden" className="h-8 w-auto" />
+            <Image
+              src="/logo.svg"
+              alt="SmartGarden"
+              width={140}
+              height={32}
+              className="h-8 w-auto"
+            />
             <div className="flex items-center gap-8 text-sm text-muted-foreground">
               <a href="#" className="hover:text-primary transition-colors">Mentions légales</a>
               <a href="#" className="hover:text-primary transition-colors">Contact</a>

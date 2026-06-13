@@ -60,7 +60,14 @@ npm run dev
 | Variable              | Défaut              | Description |
 |-----------------------|---------------------|-------------|
 | `DJANGO_SECRET_KEY`   | (dev key)           | Clé secrète Django |
-| `DATABASE_URL`        | SQLite              | URL de la BDD (prod) |
+| `DJANGO_ENV`          | `development`       | Environnement (`development` ou `production`) |
+| `ALLOWED_HOSTS`       | —                    | Hôtes Django autorisés en production |
+| `POSTGRES_DB`         | —                    | Nom de la base PostgreSQL |
+| `POSTGRES_USER`       | —                    | Utilisateur PostgreSQL |
+| `POSTGRES_PASSWORD`   | —                    | Mot de passe PostgreSQL |
+| `POSTGRES_HOST`       | —                    | Hôte PostgreSQL |
+| `POSTGRES_PORT`       | `5432`               | Port PostgreSQL |
+| `CORS_ORIGINS`        | —                    | Origines frontend autorisées en production |
 | `MQTT_BROKER_HOST`    | `localhost`         | Adresse du broker MQTT |
 | `MQTT_BROKER_PORT`    | `1883`              | Port du broker MQTT |
 | `MQTT_TOPIC_PREFIX`   | `smartgarden`       | Préfixe des topics |
@@ -70,7 +77,7 @@ npm run dev
 
 | Variable                 | Défaut | Description |
 |--------------------------|--------|-------------|
-| `NEXT_PUBLIC_API_URL`    | —      | URL du backend (ex: `http://localhost:8000`) |
+| `NEXT_PUBLIC_API_URL`    | `http://localhost:8000` | URL du backend |
 
 ---
 

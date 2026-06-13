@@ -2,7 +2,7 @@
 
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { register } from "@/services/api";
+import { useAuth } from "@/shared/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,6 +18,7 @@ export function RegisterForm() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const { register } = useAuth();
 
   function extractErrorMessage(errorStr: string): string {
     try {
@@ -87,7 +88,7 @@ export function RegisterForm() {
       </div>
       
       <div className="space-y-2">
-        <Label htmlFor="username">Nom d'utilisateur</Label>
+        <Label htmlFor="username">Nom d&apos;utilisateur</Label>
         <div className="relative">
           <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input

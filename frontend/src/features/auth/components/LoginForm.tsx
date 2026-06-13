@@ -2,14 +2,12 @@
 
 import { useState, FormEvent } from "react";
 import { useAuth } from "@/shared/hooks/useAuth";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Eye, EyeOff, Loader2, Mail, Lock } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 export function LoginForm() {
   const [username, setUsername] = useState("");
@@ -19,6 +17,7 @@ export function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const { login } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -27,7 +26,8 @@ export function LoginForm() {
 
     try {
       await login(username, password);
-      router.push("/dashboard");
+      const redirect = searchParams.get("redirect");
+      router.push(redirect?.startsWith("/") ? redirect : "/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur de connexion");
     } finally {
@@ -44,7 +44,7 @@ export function LoginForm() {
       )}
       
       <div className="space-y-2">
-        <Label htmlFor="username">Nom d'utilisateur</Label>
+        <Label htmlFor="username">Nom d&apos;utilisateur</Label>
         <div className="relative">
           <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input

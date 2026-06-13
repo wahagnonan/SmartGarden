@@ -1,13 +1,22 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { getAccessToken, login as apiLogin, logout as apiLogout, getCurrentUser, setAccessToken, refreshAccessToken } from "@/services/api";
+import {
+  getAccessToken,
+  getCurrentUser,
+  login as apiLogin,
+  logout as apiLogout,
+  refreshAccessToken,
+  register as apiRegister,
+  setAccessToken,
+} from "@/services/api";
 import type { User } from "@/features/auth/types";
 
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   login: (username: string, password: string) => Promise<void>;
+  register: (email: string, username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -38,13 +47,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function handleRegister(email: string, username: string, password: string) {
+    const data = await apiRegister(email, username, password);
+    if (data.user) {
+      setUser(data.user as User);
+    }
+  }
+
   async function handleLogout() {
     await apiLogout();
     setUser(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login: handleLogin, logout: handleLogout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isLoading,
+        login: handleLogin,
+        register: handleRegister,
+        logout: handleLogout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
