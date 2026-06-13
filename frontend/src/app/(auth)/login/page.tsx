@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { SocialLoginButtons } from "@/features/auth/components/SocialLoginButtons";
 
@@ -37,7 +38,14 @@ export default function LoginPage() {
           <div className="p-8">
             <div className="text-center mb-8">
               <Link href="/">
-                <img src="/logo.svg" alt="SmartGarden" className="h-16 w-auto mx-auto" />
+                <Image
+                  src="/logo.svg"
+                  alt="SmartGarden"
+                  width={220}
+                  height={64}
+                  className="h-16 w-auto mx-auto"
+                  priority
+                />
               </Link>
               <h2 className="text-2xl font-bold text-on-surface mt-6">Connexion</h2>
               <p className="text-on-surface-variant mt-2">

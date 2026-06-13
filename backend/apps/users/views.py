@@ -1,4 +1,3 @@
-from datetime import timedelta
 from django.conf import settings
 from rest_framework import status
 from rest_framework.response import Response
@@ -9,8 +8,26 @@ from django.contrib.auth.models import User
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from rest_framework_simplejwt.exceptions import TokenError
-from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
 from rest_framework.views import APIView
+
+
+def _refresh_cookie_options():
+    lifetime = settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"]
+    return {
+        "httponly": True,
+        "secure": not settings.DEBUG,
+        "samesite": settings.JWT_REFRESH_COOKIE_SAMESITE,
+        "max_age": int(lifetime.total_seconds()),
+        "path": "/",
+    }
+
+
+def _delete_refresh_cookie(response):
+    response.delete_cookie(
+        settings.JWT_REFRESH_COOKIE_NAME,
+        path="/",
+        samesite=settings.JWT_REFRESH_COOKIE_SAMESITE,
+    )
 
 
 class RegisterView(CreateAPIView):
@@ -29,16 +46,17 @@ class RegisterView(CreateAPIView):
 
 
 class CookieLogoutView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [AllowAny]
+
     def post(self, request):
-        refresh_token = request.COOKIES.get("sg_refresh_token")
+        refresh_token = request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME)
         
         response = Response(
             {"message": "Déconnexion réussie."},
             status=status.HTTP_200_OK
         )
         
-        response.delete_cookie("sg_refresh_token", path="/")
+        _delete_refresh_cookie(response)
         
         if refresh_token:
             try:
@@ -71,13 +89,9 @@ class CookieTokenPairView(TokenObtainPairView):
         }, status=status.HTTP_200_OK)
 
         response.set_cookie(
-            key="sg_refresh_token",
+            key=settings.JWT_REFRESH_COOKIE_NAME,
             value=tokens["refresh"],
-            httponly=True,
-            secure=not settings.DEBUG,
-            samesite="Lax",
-            max_age=timedelta(days=7),
-            path="/",
+            **_refresh_cookie_options(),
         )
         return response
 
@@ -86,22 +100,18 @@ class CookieTokenRefreshView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        refresh_token = request.COOKIES.get("sg_refresh_token")
+        refresh_token = request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME)
 
         if not refresh_token:
-            return Response(
+            response = Response(
                 {"detail": "Aucun refresh token fourni."},
                 status=status.HTTP_401_UNAUTHORIZED
             )
+            _delete_refresh_cookie(response)
+            return response
 
         try:
             token = RefreshToken(refresh_token)
-
-            if BlacklistedToken.objects.filter(token__jti=token.payload["jti"]).exists():
-                return Response(
-                    {"detail": "Refresh token blacklisté."},
-                    status=status.HTTP_401_UNAUTHORIZED
-                )
 
             access = str(token.access_token)
 
@@ -117,22 +127,20 @@ class CookieTokenRefreshView(APIView):
                     user = User.objects.get(id=user_id)
                     new_refresh = RefreshToken.for_user(user)
                     response.set_cookie(
-                        key="sg_refresh_token",
+                        key=settings.JWT_REFRESH_COOKIE_NAME,
                         value=str(new_refresh),
-                        httponly=True,
-                        secure=not settings.DEBUG,
-                        samesite="Lax",
-                        max_age=timedelta(days=7),
-                        path="/",
+                        **_refresh_cookie_options(),
                     )
 
             return response
 
         except (TokenError, User.DoesNotExist):
-            return Response(
+            response = Response(
                 {"detail": "Refresh token invalide ou expiré."},
                 status=status.HTTP_401_UNAUTHORIZED
             )
+            _delete_refresh_cookie(response)
+            return response
 
 
 class CurrentUserView(APIView):

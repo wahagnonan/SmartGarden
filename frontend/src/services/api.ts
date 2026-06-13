@@ -1,4 +1,6 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+).replace(/\/$/, "");
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -17,7 +19,6 @@ export function setAccessToken(token: string | null): void {
   accessToken = token;
 }
 
-let isRefreshing = false;
 let refreshPromise: Promise<boolean> | null = null;
 
 async function handleResponse<T>(response: Response): Promise<T> {
@@ -45,6 +46,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
 async function fetchWithAuth<T>(url: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(url, {
     ...options,
+    credentials: "include",
     headers: {
       ...getHeaders(),
       ...(options.headers || {}),
@@ -52,18 +54,18 @@ async function fetchWithAuth<T>(url: string, options: RequestInit = {}): Promise
   });
 
   if (response.status === 401 && !url.includes("/token/refresh/")) {
-    if (!isRefreshing) {
-      isRefreshing = true;
-      refreshPromise = refreshAccessToken();
+    if (!refreshPromise) {
+      refreshPromise = refreshAccessToken().finally(() => {
+        refreshPromise = null;
+      });
     }
 
     const refreshed = await refreshPromise;
-    isRefreshing = false;
-    refreshPromise = null;
 
     if (refreshed) {
       const retryResponse = await fetch(url, {
         ...options,
+        credentials: "include",
         headers: {
           ...getHeaders(),
           ...(options.headers || {}),
@@ -123,13 +125,14 @@ export async function register(email: string, username: string, password: string
 }
 
 export async function logout() {
-  accessToken = null;
   try {
     await fetch(`${API_BASE_URL}/api/users/logout/`, {
       method: "POST",
       credentials: "include",
+      headers: getHeaders(),
     });
-  } catch {
+  } finally {
+    accessToken = null;
   }
 }
 
@@ -163,6 +166,8 @@ export interface Greenhouse {
   name: string;
   location: string;
   description?: string;
+  pairing_code: string;
+  is_active: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -174,29 +179,53 @@ export interface CreateGreenhouseData {
 }
 
 export async function getGreenhouses(): Promise<Greenhouse[]> {
-  return fetchWithAuth(`${API_BASE_URL}/api/serres/`);
+  return fetchWithAuth(`${API_BASE_URL}/api/greenhouses/`);
 }
 
 export async function getGreenhouse(id: string): Promise<Greenhouse> {
-  return fetchWithAuth(`${API_BASE_URL}/api/serres/${id}/`);
+  return fetchWithAuth(`${API_BASE_URL}/api/greenhouses/${id}/`);
 }
 
 export async function createGreenhouse(data: CreateGreenhouseData): Promise<Greenhouse> {
-  return fetchWithAuth(`${API_BASE_URL}/api/serres/`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/greenhouses/`, {
     method: "POST",
     body: JSON.stringify(data),
   });
 }
 
 export async function updateGreenhouse(id: string, data: Partial<CreateGreenhouseData>): Promise<Greenhouse> {
-  return fetchWithAuth(`${API_BASE_URL}/api/serres/${id}/`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/greenhouses/${id}/`, {
     method: "PATCH",
     body: JSON.stringify(data),
   });
 }
 
 export async function deleteGreenhouse(id: string): Promise<void> {
-  return fetchWithAuth(`${API_BASE_URL}/api/serres/${id}/`, {
+  return fetchWithAuth(`${API_BASE_URL}/api/greenhouses/${id}/`, {
     method: "DELETE",
   });
+}
+
+export interface SensorReading {
+  id: number;
+  greenhouse: string;
+  device: string;
+  temperature: number | null;
+  ph: number | null;
+  humidity: number | null;
+  soil_humidity: number | null;
+  luminosity: number | null;
+  gas_state: boolean | null;
+  water_level: number | null;
+  raw_payload: Record<string, unknown>;
+  created_at: string;
+}
+
+export async function getLatestReadings(
+  greenhouseId?: string,
+): Promise<SensorReading[]> {
+  const query = greenhouseId
+    ? `?greenhouse_id=${encodeURIComponent(greenhouseId)}`
+    : "";
+  return fetchWithAuth(`${API_BASE_URL}/api/readings/latest/${query}`);
 }

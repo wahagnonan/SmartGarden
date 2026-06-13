@@ -109,6 +109,7 @@ class TokenRefreshTest(AuthTestBase):
         self.client.cookies["sg_refresh_token"] = "invalid-token"
         response = self.client.post(self.refresh_url, format="json")
         self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.cookies["sg_refresh_token"].value, "")
 
     def test_refresh_sets_new_cookie(self):
         self._register()
@@ -177,6 +178,16 @@ class LogoutTest(AuthTestBase):
         refresh_resp = self.client.post(self.refresh_url, format="json")
         self.assertEqual(refresh_resp.status_code, 401)
 
-    def test_logout_unauthenticated(self):
+    def test_logout_without_access_token_still_revokes_refresh(self):
+        self._register()
+        login_resp = self._login()
+        refresh = login_resp.cookies["sg_refresh_token"].value
+
+        self.client.cookies["sg_refresh_token"] = refresh
         response = self.client.post(self.logout_url, format="json")
-        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.cookies["sg_refresh_token"].value, "")
+
+        self.client.cookies["sg_refresh_token"] = refresh
+        refresh_resp = self.client.post(self.refresh_url, format="json")
+        self.assertEqual(refresh_resp.status_code, 401)

@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/shared/hooks/useAuth";
-import { Bell, Menu, LogOut, User, Settings } from "lucide-react";
+import { Bell, Menu, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface NavbarProps {
@@ -67,14 +67,6 @@ export function Navbar({ onMenuToggle }: NavbarProps) {
               >
                 <User className="h-4 w-4" />
                 Dashboard
-              </Link>
-              <Link
-                href="/settings"
-                onClick={() => setDropdownOpen(false)}
-                className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors"
-              >
-                <Settings className="h-4 w-4" />
-                Paramètres
               </Link>
               <button
                 onClick={async () => { setDropdownOpen(false); await logout(); router.push("/login"); }}
