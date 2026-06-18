@@ -206,6 +206,21 @@ export async function deleteGreenhouse(id: string): Promise<void> {
   });
 }
 
+export interface SensorDevice {
+  id: string;
+  device_id: string;
+  sensor_type: string;
+  greenhouse: string;
+  last_seen_at: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export async function getSensorDevices(greenhouseId?: string): Promise<SensorDevice[]> {
+  const query = greenhouseId ? `?greenhouse_id=${encodeURIComponent(greenhouseId)}` : "";
+  return fetchWithAuth(`${API_BASE_URL}/api/devices/${query}`);
+}
+
 export interface SensorReading {
   id: number;
   greenhouse: string;

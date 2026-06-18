@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Eye, EyeOff, Loader2, Mail, Lock } from "lucide-react";
+import { Eye, EyeOff, Loader2, User, Lock } from "lucide-react";
 
 export function LoginForm() {
   const [username, setUsername] = useState("");
@@ -46,7 +46,7 @@ export function LoginForm() {
       <div className="space-y-2">
         <Label htmlFor="username">Nom d&apos;utilisateur</Label>
         <div className="relative">
-          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             id="username"
             type="text"

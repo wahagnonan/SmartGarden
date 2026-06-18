@@ -2,7 +2,6 @@ import json
 import logging
 from datetime import timedelta
 
-import paho.mqtt.client as mqtt
 from django.conf import settings
 from django.utils import timezone
 
@@ -13,11 +12,23 @@ logger = logging.getLogger(__name__)
 _client = None
 
 
-def get_mqtt_client() -> mqtt.Client:
+def _get_mqtt_module():
+    try:
+        import paho.mqtt.client as mqtt
+        return mqtt
+    except ImportError:
+        logger.warning("paho-mqtt is not installed. MQTT features will be unavailable.")
+        return None
+
+
+def get_mqtt_client():
     global _client
+    mqtt_module = _get_mqtt_module()
+    if mqtt_module is None:
+        return None
     if _client is None:
-        _client = mqtt.Client(
-            mqtt.CallbackAPIVersion.VERSION2,
+        _client = mqtt_module.Client(
+            mqtt_module.CallbackAPIVersion.VERSION2,
             client_id='smartgarden-backend',
         )
     return _client
@@ -25,6 +36,10 @@ def get_mqtt_client() -> mqtt.Client:
 
 def publish_command(device_id: str, action: str, reason: str = ''):
     client = get_mqtt_client()
+    if client is None:
+        logger.warning('MQTT client unavailable, cannot publish command')
+        return
+    mqtt_module = _get_mqtt_module()
     topic = f'{settings.MQTT_TOPIC_PREFIX}/devices/{device_id}/commands'
     payload = json.dumps({
         'action': action,
@@ -32,7 +47,7 @@ def publish_command(device_id: str, action: str, reason: str = ''):
         'timestamp': timezone.now().isoformat(),
     })
     result = client.publish(topic, payload, qos=1)
-    if result.rc != mqtt.MQTT_ERR_SUCCESS:
+    if mqtt_module and result.rc != mqtt_module.MQTT_ERR_SUCCESS:
         logger.error('Failed to publish command %s to %s', action, topic)
 
 

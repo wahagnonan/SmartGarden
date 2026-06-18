@@ -30,7 +30,7 @@ class Greenhouse(TimeStampedModel, ActiveModel):
 
     def save(self, *args, **kwargs):
         if not self.pairing_code:
-            self.pairing_code = f'SG-{secrets.token_hex(4).upper()}'
+            self.pairing_code = f'SG-{secrets.token_hex(8).upper()}'
         super().save(*args, **kwargs)
 
     def __str__(self):

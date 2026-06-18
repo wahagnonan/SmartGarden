@@ -1,9 +1,8 @@
 "use client";
 
 import { useAuth } from "@/shared/hooks/useAuth";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { User, LogOut, Settings } from "lucide-react";
+import { LogOut, User } from "lucide-react";
 
 export function UserMenu() {
   const { user, logout } = useAuth();
@@ -16,43 +15,30 @@ export function UserMenu() {
 
   if (!user) {
     return (
-      <Link
-        href="/login"
-        className="btn btn-primary btn-sm"
+      <span
+        role="button"
+        tabIndex={0}
+        onClick={() => router.push("/login")}
+        onKeyDown={(e) => e.key === "Enter" && router.push("/login")}
+        className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/10 rounded-lg transition-colors cursor-pointer"
       >
         <User className="w-4 h-4" />
         Connexion
-      </Link>
+      </span>
     );
   }
 
   return (
-    <div className="dropdown dropdown-end">
-      <div tabIndex={0} role="button" className="btn btn-ghost btn-circle avatar placeholder">
-        <div className="avatar placeholder">
-          <div className="bg-primary text-primary-content rounded-full w-8">
-            <span className="text-sm">{user.username.charAt(0).toUpperCase()}</span>
-          </div>
-        </div>
-      </div>
-      <ul tabIndex={0} className="mt-3 z-50 menu menu-sm dropdown-content bg-base-100 rounded-box shadow-lg w-52 p-2">
-        <li className="menu-title px-3 py-2">
-          <span className="font-medium">{user.username}</span>
-          <span className="text-xs text-base-content/60">{user.email}</span>
-        </li>
-        <li>
-          <Link href="/dashboard/settings" className="flex items-center gap-2">
-            <Settings className="w-4 h-4" />
-            Paramètres
-          </Link>
-        </li>
-        <li>
-          <button onClick={handleLogout} className="flex items-center gap-2 text-error">
-            <LogOut className="w-4 h-4" />
-            Déconnexion
-          </button>
-        </li>
-      </ul>
+    <div className="flex items-center gap-2 text-sm">
+      <span className="text-muted-foreground">Connecté en tant que</span>
+      <span className="font-medium text-foreground">{user.username}</span>
+      <button
+        onClick={handleLogout}
+        className="flex items-center gap-1 px-2 py-1 text-xs text-destructive hover:bg-destructive/10 rounded-md transition-colors"
+      >
+        <LogOut className="w-3 h-3" />
+        Déconnexion
+      </button>
     </div>
   );
 }

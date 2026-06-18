@@ -3,17 +3,14 @@
 import { Button } from "@/components/ui/button";
 
 export function SocialLoginButtons() {
-  const handleSocialLogin = (provider: string) => {
-    console.log(`Login with ${provider} - Coming soon`);
-  };
-
   return (
     <div className="grid grid-cols-2 gap-3">
       <Button
         type="button"
         variant="outline"
-        onClick={() => handleSocialLogin("google")}
-        className="w-full"
+        disabled
+        className="w-full opacity-50 cursor-not-allowed relative"
+        title="Bientôt disponible"
       >
         <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24">
           <path
@@ -39,8 +36,9 @@ export function SocialLoginButtons() {
       <Button
         type="button"
         variant="outline"
-        onClick={() => handleSocialLogin("github")}
-        className="w-full"
+        disabled
+        className="w-full opacity-50 cursor-not-allowed relative"
+        title="Bientôt disponible"
       >
         <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
           <path
