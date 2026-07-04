@@ -92,7 +92,7 @@ export function LoginForm() {
         <Label htmlFor="remember" className="text-sm font-normal">Se souvenir de moi</Label>
       </div>
       
-      <Button type="submit" disabled={isLoading} className="w-full">
+      <Button type="submit" disabled={isLoading} className="w-full bg-green-600 hover:bg-green-700">
         {isLoading ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

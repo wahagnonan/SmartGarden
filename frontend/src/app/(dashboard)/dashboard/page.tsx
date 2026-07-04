@@ -71,26 +71,26 @@ export default function DashboardPage() {
     },
   ];
 
-  const alerts = readings.length === 0
+  const alerts: { title: string; message: string; type: "info" | "warning" | "error" | "success" }[] = readings.length === 0
     ? [
         {
           title: "Bienvenue sur SmartGarden",
           message: `Connectez vos capteurs pour commencer à surveiller votre serre.`,
-          type: "info" as const,
+          type: "info",
         },
       ]
     : readings.flatMap((r) => {
-        const items = [];
+        const items: { title: string; message: string; type: "info" | "warning" | "error" | "success" }[] = [];
         if (r.temperature !== null && r.temperature > 35) {
-          items.push({ title: "Température élevée", message: `${r.temperature}°C détecté`, type: "error" as const });
+          items.push({ title: "Température élevée", message: `${r.temperature}°C détecté`, type: "error" });
         }
         if (r.humidity !== null && r.humidity < 30) {
-          items.push({ title: "Humidité basse", message: `Humidité à ${r.humidity}%`, type: "warning" as const });
+          items.push({ title: "Humidité basse", message: `Humidité à ${r.humidity}%`, type: "warning" });
         }
         if (r.soil_humidity !== null && r.soil_humidity < 25) {
-          items.push({ title: "Sol sec", message: `Humidité sol à ${r.soil_humidity}%`, type: "warning" as const });
+          items.push({ title: "Sol sec", message: `Humidité sol à ${r.soil_humidity}%`, type: "warning" });
         }
-        return items.length ? items : [{ title: "Système OK", message: "Tous les paramètres sont dans la norme.", type: "success" as const }];
+        return items.length ? items : [{ title: "Système OK", message: "Tous les paramètres sont dans la norme.", type: "success" }];
       });
 
   const recentActivity = readings.slice(0, 4).map((r) => ({

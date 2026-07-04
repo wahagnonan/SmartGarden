@@ -1,6 +1,4 @@
-const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
-).replace(/\/$/, "");
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -113,6 +111,7 @@ export async function register(email: string, username: string, password: string
   const response = await fetch(`${API_BASE_URL}/api/users/register/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     body: JSON.stringify({ email, username, password, password2: password }),
   });
 

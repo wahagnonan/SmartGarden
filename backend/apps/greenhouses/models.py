@@ -93,6 +93,7 @@ class SensorReading(TimeStampedModel):
     def __str__(self):
         return f'{self.device.device_id} @ {self.created_at}'
 
+#pas neccessaire pour le moment 
 
 class AutomationRule(TimeStampedModel, ActiveModel):
     METRICS = (
