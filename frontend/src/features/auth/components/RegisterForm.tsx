@@ -36,9 +36,18 @@ export function RegisterForm() {
     return "Erreur d'inscription";
   }
 
+  function isValidEmail(email: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
+
+    if (!isValidEmail(email)) {
+      setError("Veuillez entrer une adresse email valide");
+      return;
+    }
 
     if (password !== confirmPassword) {
       setError("Les mots de passe ne correspondent pas");

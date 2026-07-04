@@ -190,8 +190,8 @@ export default function LandingPage() {
                 </div>
                 
                 <Link href="/register">
-                  <Button className="mt-8 bg-primary hover:bg-primary/90">
-                    Créer un compte gratuitement
+                  <Button className="mt-8 bg-green-600 hover:bg-green-700">
+                    Créer un compte
                   </Button>
                 </Link>
               </div>

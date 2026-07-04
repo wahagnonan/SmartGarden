@@ -1,6 +1,4 @@
-const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
-).replace(/\/$/, "");
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -113,6 +111,7 @@ export async function register(email: string, username: string, password: string
   const response = await fetch(`${API_BASE_URL}/api/users/register/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     body: JSON.stringify({ email, username, password, password2: password }),
   });
 
@@ -204,6 +203,21 @@ export async function deleteGreenhouse(id: string): Promise<void> {
   return fetchWithAuth(`${API_BASE_URL}/api/greenhouses/${id}/`, {
     method: "DELETE",
   });
+}
+
+export interface SensorDevice {
+  id: string;
+  device_id: string;
+  sensor_type: string;
+  greenhouse: string;
+  last_seen_at: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export async function getSensorDevices(greenhouseId?: string): Promise<SensorDevice[]> {
+  const query = greenhouseId ? `?greenhouse_id=${encodeURIComponent(greenhouseId)}` : "";
+  return fetchWithAuth(`${API_BASE_URL}/api/devices/${query}`);
 }
 
 export interface SensorReading {

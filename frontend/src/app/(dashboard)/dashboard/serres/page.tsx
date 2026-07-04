@@ -156,7 +156,7 @@ export default function SerresPage() {
             {greenhouses.length} serre{greenhouses.length !== 1 ? "s" : ""} enregistrée{greenhouses.length !== 1 ? "s" : ""}
           </p>
         </div>
-        <Button onClick={openCreateDialog}>
+        <Button onClick={openCreateDialog} className="bg-green-600 hover:bg-green-700">
           <Plus className="h-4 w-4 mr-2" />
           Créer une serre
         </Button>
@@ -221,7 +221,7 @@ export default function SerresPage() {
               <Button type="button" variant="outline" onClick={closeDialog}>
                 Annuler
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting} className="bg-green-600 hover:bg-green-700">
                 {isSubmitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin mr-2" />

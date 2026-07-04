@@ -17,6 +17,13 @@ class Command(BaseCommand):
 
         topic = f'{settings.MQTT_TOPIC_PREFIX}/devices/+/data'
         client = get_mqtt_client()
+        if client is None:
+            self.stderr.write(
+                self.style.ERROR(
+                    'paho-mqtt is not installed. Install it with: pip install paho-mqtt'
+                )
+            )
+            return
 
         def on_connect(client, userdata, flags, reason_code, properties):
             if reason_code != 0:
