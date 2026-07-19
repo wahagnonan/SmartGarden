@@ -1,14 +1,21 @@
 from django.conf import settings
-from rest_framework import status
-from rest_framework.response import Response
-from rest_framework.generics import CreateAPIView
-from rest_framework.permissions import IsAuthenticated, AllowAny
-from .serializers import RegisterSerializer, UserSerializer
 from django.contrib.auth.models import User
+from rest_framework import status
+from rest_framework.generics import CreateAPIView
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
-from rest_framework_simplejwt.exceptions import TokenError
-from rest_framework.views import APIView
+
+from .models import UserProfile
+from .serializers import (
+    ChangePasswordSerializer,
+    RegisterSerializer,
+    UserProfileSerializer,
+    UserSerializer,
+)
 
 
 def _refresh_cookie_options():
@@ -34,15 +41,31 @@ class RegisterView(CreateAPIView):
     queryset = User.objects.all()
     permission_classes = [AllowAny]
     serializer_class = RegisterSerializer
+
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        
-        return Response({
-            "user": RegisterSerializer(user).data,
-            "message": "Utilisateur créé avec succès."
+
+        refresh = RefreshToken.for_user(user)
+
+        response = Response({
+            "access": str(refresh.access_token),
+            "user": {
+                "id": user.id,
+                "username": user.username,
+                "email": user.email,
+                "is_staff": user.is_staff,
+            }
         }, status=status.HTTP_201_CREATED)
+
+        response.set_cookie(
+            key=settings.JWT_REFRESH_COOKIE_NAME,
+            value=str(refresh),
+            **_refresh_cookie_options(),
+        )
+
+        return response
 
 
 class CookieLogoutView(APIView):
@@ -50,21 +73,21 @@ class CookieLogoutView(APIView):
 
     def post(self, request):
         refresh_token = request.COOKIES.get(settings.JWT_REFRESH_COOKIE_NAME)
-        
+
         response = Response(
             {"message": "Déconnexion réussie."},
             status=status.HTTP_200_OK
         )
-        
+
         _delete_refresh_cookie(response)
-        
+
         if refresh_token:
             try:
                 token = RefreshToken(refresh_token)
                 token.blacklist()
             except TokenError:
                 pass
-        
+
         return response
 
 
@@ -75,8 +98,6 @@ class CookieTokenPairView(TokenObtainPairView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         tokens = serializer.validated_data
-        
-        # Récupérer l'utilisateur depuis le serializer
         user = serializer.user
 
         response = Response({
@@ -85,6 +106,7 @@ class CookieTokenPairView(TokenObtainPairView):
                 "id": user.id,
                 "username": user.username,
                 "email": user.email,
+                "is_staff": user.is_staff,
             }
         }, status=status.HTTP_200_OK)
 
@@ -149,3 +171,43 @@ class CurrentUserView(APIView):
     def get(self, request):
         serializer = UserSerializer(request.user)
         return Response(serializer.data)
+
+
+class ProfileView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        serializer = UserProfileSerializer(profile)
+        return Response(serializer.data)
+
+    def patch(self, request):
+        profile, _ = UserProfile.objects.get_or_create(user=request.user)
+        serializer = UserProfileSerializer(profile, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+
+class ChangePasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        request.user.set_password(serializer.validated_data['new_password'])
+        request.user.save()
+        return Response({"detail": "Mot de passe modifié avec succès."})
+
+
+class DeleteAccountView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request):
+        password = request.data.get('password', '')
+        if not request.user.check_password(password):
+            return Response({"detail": "Mot de passe incorrect."}, status=status.HTTP_400_BAD_REQUEST)
+        request.user.delete()
+        response = Response({"detail": "Compte supprimé."})
+        _delete_refresh_cookie(response)
+        return response

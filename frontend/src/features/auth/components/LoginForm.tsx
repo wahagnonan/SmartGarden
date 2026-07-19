@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, useEffect, useRef, FormEvent } from "react";
 import { useAuth } from "@/shared/hooks/useAuth";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -15,9 +15,16 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const { user, login } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const redirectTo = useRef("/dashboard");
+
+  useEffect(() => {
+    if (user) {
+      router.push(redirectTo.current);
+    }
+  }, [user, router]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -25,9 +32,9 @@ export function LoginForm() {
     setIsLoading(true);
 
     try {
-      await login(username, password);
       const redirect = searchParams.get("redirect");
-      router.push(redirect?.startsWith("/") ? redirect : "/dashboard");
+      redirectTo.current = redirect?.startsWith("/") ? redirect : "/dashboard";
+      await login(username, password);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur de connexion");
     } finally {

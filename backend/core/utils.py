@@ -1,8 +1,7 @@
 from datetime import datetime
 
 
-def format_datetime(value: datetime) -> str:
-    """Format datetime for API response."""
+def format_datetime(value: datetime | None) -> str | None:
     if value:
         return value.isoformat()
     return None

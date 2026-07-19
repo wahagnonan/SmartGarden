@@ -6,12 +6,12 @@ from .base import *
 
 DEBUG = True
 
-ALLOWED_HOSTS = ['*', 'localhost', '127.0.0.1', '.trycloudflare.com']
+ALLOWED_HOSTS = ['*', 'localhost', '127.0.0.1', '.lhr.life']
 
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
-    "https://visited-methods-light-satisfactory.trycloudflare.com",
+    "https://e49903cdcd4445.lhr.life",
 ]
 
 DATABASES = {

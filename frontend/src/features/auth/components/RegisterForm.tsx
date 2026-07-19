@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, useEffect, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/shared/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,13 @@ export function RegisterForm() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const { register } = useAuth();
+  const { user, register } = useAuth();
+
+  useEffect(() => {
+    if (user) {
+      router.push("/dashboard");
+    }
+  }, [user, router]);
 
   function extractErrorMessage(errorStr: string): string {
     try {
@@ -63,7 +69,6 @@ export function RegisterForm() {
 
     try {
       await register(email, username, password);
-      router.push("/dashboard");
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Erreur d'inscription";
       setError(extractErrorMessage(errorMessage));

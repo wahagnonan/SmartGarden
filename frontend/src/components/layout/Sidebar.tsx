@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, LayoutDashboard } from "lucide-react";
+import { Home, LayoutDashboard, Sliders, BellRing, BarChart3, Settings, Shield, Trees, Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/shared/hooks/useAuth";
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -13,17 +14,23 @@ interface SidebarProps {
 const menuItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Serres", href: "/dashboard/serres", icon: Home },
+  { label: "Cultures", href: "/dashboard/cultures", icon: Trees },
+  { label: "Contrôle", href: "/dashboard/controles", icon: Sliders },
+  { label: "Automatisation", href: "/dashboard/automatisation", icon: Activity },
+  { label: "Alertes", href: "/dashboard/alertes", icon: BellRing },
+  { label: "Rapports", href: "/dashboard/rapports", icon: BarChart3 },
 ];
 
 export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
   const pathname = usePathname();
+  const { user } = useAuth();
 
   return (
     <>
       {isOpen && (
         <div
           className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={onClose}
+          onClick={() => onClose?.()}
         />
       )}
 
@@ -45,7 +52,7 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={onClose}
+                onClick={() => onClose?.()}
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-sm",
                   isActive
@@ -58,10 +65,37 @@ export function Sidebar({ isOpen = true, onClose }: SidebarProps) {
               </Link>
             );
           })}
+          {user?.is_staff && (
+            <Link
+              href="/dashboard/admin"
+              onClick={() => onClose?.()}
+              className={cn(
+                "flex items-center gap-3 px-4 py-3 rounded-lg transition-colors text-sm",
+                pathname.startsWith("/dashboard/admin")
+                  ? "bg-primary/10 text-primary font-medium"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+            >
+              <Shield className="h-5 w-5" />
+              Administration
+            </Link>
+          )}
         </nav>
 
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t">
-          <p className="text-xs text-muted-foreground/60">SmartGarden v1.0</p>
+        <div className="absolute bottom-0 left-0 right-0 border-t">
+          <Link
+            href="/dashboard/parametres"
+            onClick={() => onClose?.()}
+            className={cn(
+              "flex items-center gap-3 px-4 py-3 text-sm transition-colors",
+              pathname === "/dashboard/parametres"
+                ? "bg-primary/10 text-primary font-medium"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            )}
+          >
+            <Settings className="h-5 w-5" />
+            Paramètres
+          </Link>
         </div>
       </aside>
     </>

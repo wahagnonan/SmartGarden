@@ -43,7 +43,7 @@ class RegistrationTest(AuthTestBase):
         self.assertIn("user", response.data)
         self.assertEqual(response.data["user"]["username"], "testuser")
         self.assertEqual(response.data["user"]["email"], "test@example.com")
-        self.assertIn("message", response.data)
+        self.assertIn("access", response.data)
         self.assertTrue(User.objects.filter(username="testuser").exists())
 
     def test_register_duplicate_username(self):

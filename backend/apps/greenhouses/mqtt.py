@@ -108,35 +108,46 @@ def _optional_bool(value):
 
 
 def process_message(payload: dict):
-    device_id = payload.get('device_id')
-    if not device_id:
-        logger.warning('Missing device_id in payload')
-        return None
-
     try:
-        device = SensorDevice.objects.select_related('greenhouse').get(
-            device_id=device_id,
-            is_active=True,
-            greenhouse__is_active=True,
+        device_id = payload.get('device_id')
+        if not device_id:
+            logger.warning('Missing device_id in payload')
+            return None
+
+        try:
+            device = SensorDevice.objects.select_related('greenhouse').get(
+                device_id=device_id,
+                is_active=True,
+                greenhouse__is_active=True,
+            )
+        except SensorDevice.DoesNotExist:
+            logger.warning('Unknown device_id: %s', device_id)
+            return None
+
+        gas_state = None
+        try:
+            gas_state = _optional_bool(payload.get('gas_state'))
+        except (ValueError, TypeError) as e:
+            logger.warning('Invalid gas_state in payload from %s: %s', device_id, e)
+
+        reading = SensorReading.objects.create(
+            greenhouse=device.greenhouse,
+            device=device,
+            temperature=payload.get('temperature'),
+            ph=payload.get('ph'),
+            humidity=payload.get('humidity'),
+            soil_humidity=payload.get('soil_humidity'),
+            luminosity=payload.get('luminosity'),
+            gas_state=gas_state,
+            water_level=payload.get('water_level'),
+            raw_payload=payload,
         )
-    except SensorDevice.DoesNotExist:
-        logger.warning('Unknown device_id: %s', device_id)
+
+        device.last_seen_at = timezone.now()
+        device.save(update_fields=['last_seen_at', 'updated_at'])
+        check_automation_rules(reading)
+        return reading
+
+    except Exception as e:
+        logger.exception('Unhandled error processing MQTT message: %s', e)
         return None
-
-    reading = SensorReading.objects.create(
-        greenhouse=device.greenhouse,
-        device=device,
-        temperature=payload.get('temperature'),
-        ph=payload.get('ph'),
-        humidity=payload.get('humidity'),
-        soil_humidity=payload.get('soil_humidity'),
-        luminosity=payload.get('luminosity'),
-        gas_state=_optional_bool(payload.get('gas_state')),
-        water_level=payload.get('water_level'),
-        raw_payload=payload,
-    )
-
-    device.last_seen_at = timezone.now()
-    device.save(update_fields=['last_seen_at', 'updated_at'])
-    check_automation_rules(reading)
-    return reading

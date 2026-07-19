@@ -40,7 +40,7 @@ export default function DashboardLayout({
           onClose={() => setSidebarOpen(false)}
         />
 
-        <main className="flex-1 lg:pl-64 p-4 lg:p-6">
+        <main className="flex-1 lg:ml-64 p-4 lg:p-6 pt-6 lg:pt-8">
           <div className="max-w-7xl mx-auto">
             {children}
           </div>

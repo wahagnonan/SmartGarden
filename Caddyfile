@@ -1,0 +1,13 @@
+:8080 {
+	@django path /api/* /admin/* /media/* /static/*
+
+	handle @django {
+		reverse_proxy 127.0.0.1:8000 {
+			header_up Host 127.0.0.1:8000
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}

@@ -29,40 +29,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const hasSession = localStorage.getItem("sg_session") === "true";
     if (!hasSession) {
-      setIsLoading(false);
-      return;
+      const id = setTimeout(() => setIsLoading(false));
+      return () => clearTimeout(id);
     }
     const tryRestore = getAccessToken()
       ? Promise.resolve(getAccessToken())
       : refreshAccessToken().then((ok) => (ok ? getAccessToken() : null));
 
-    tryRestore.then((token) => {
-      if (!token) {
-        localStorage.removeItem("sg_session");
-        setIsLoading(false);
-        return;
-      }
-      getCurrentUser()
-        .then((data) => setUser(data as User))
-        .catch(() => { setAccessToken(null); setUser(null); localStorage.removeItem("sg_session"); })
-        .finally(() => setIsLoading(false));
-    });
+    tryRestore
+      .then((token) => {
+        if (!token) {
+          localStorage.removeItem("sg_session");
+          return;
+        }
+        return getCurrentUser().then((data) => setUser(data as User));
+      })
+      .catch(() => { setAccessToken(null); setUser(null); localStorage.removeItem("sg_session"); })
+      .finally(() => setIsLoading(false));
   }, []);
 
   async function handleLogin(username: string, password: string) {
     const data = await apiLogin(username, password);
-    if (data.user) {
-      setUser(data.user as User);
-      localStorage.setItem("sg_session", "true");
+    if (!data.user) {
+      throw new Error("Erreur lors de la connexion");
     }
+    setUser(data.user as User);
+    localStorage.setItem("sg_session", "true");
   }
 
   async function handleRegister(email: string, username: string, password: string) {
     const data = await apiRegister(email, username, password);
-    if (data.user) {
-      setUser(data.user as User);
-      localStorage.setItem("sg_session", "true");
+    if (!data.user) {
+      throw new Error("Erreur lors de la création du compte");
     }
+    setUser(data.user as User);
+    localStorage.setItem("sg_session", "true");
   }
 
   async function handleLogout() {

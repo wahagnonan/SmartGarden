@@ -31,3 +31,8 @@ Thumbs.db
 
 # Git
 *.orig
+
+# Project specific
+CODE SOURCE APPLICATION SMARTGARDEN.zip
+cloudflared
+frontend/playwright-report/
